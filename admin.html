@@ -317,8 +317,9 @@
     <div id="tab-principal" class="hidden">
       <section class="card">
         <h2>Tous les affiliés</h2>
-        <p class="sub">Valide les inscriptions, active ou désactive un affilié, et suis les
-        visites et clics de chacun (30 derniers jours). Classement par clics achat.</p>
+        <p class="sub">Les affiliés sont actifs dès l'inscription. Active ou désactive un affilié si besoin,
+        et suis les visites et clics de chacun (30 derniers jours). Les liens partagés aux clients
+        sont des codes neutres, sans nom. Classement par clics achat.</p>
         <div class="stats" style="margin-bottom:14px">
           <div class="stat"><div class="n" id="pAffilies">–</div><div class="l">Affiliés</div></div>
           <div class="stat"><div class="n" id="pVisites">–</div><div class="l">Visites (30 j)</div></div>
@@ -463,6 +464,61 @@ function neutralSlug() {
   return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
 }
 
+/* Un lien est neutre uniquement si c'est exactement le code aléatoire de
+   8 caractères généré ci-dessus, sans prénom ni nom dedans. Tout ancien
+   slug (avec tiret, plus long/court, ou contenant le prénom/nom) doit être
+   remplacé automatiquement, sans clic, dès le chargement du tableau de bord. */
+function normalizedNamePart(value) {
+  return String(value || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+function slugNeedsNeutralization(slug, profile) {
+  const value = String(slug || '');
+  if (!/^[abcdefghjkmnpqrstuvwxyz23456789]{8}$/.test(value)) return true;
+  const parts = [profile?.prenom, profile?.nom]
+    .map(normalizedNamePart)
+    .filter((part) => part.length >= 3);
+  return parts.some((part) => value.includes(part));
+}
+
+async function fetchAffiliateById(id) {
+  const { data } = await sb.from('affiliates').select('*').eq('id', id).maybeSingle();
+  return data || null;
+}
+
+/* Migration automatique du propre lien.
+   1) RPC neutralize_my_slug() : mécanisme sûr pour un affilié non-principal
+      (le trigger réserve normalement le changement de slug au principal).
+   2) Repli en mise à jour directe : fonctionne pour le principal.
+   Si la RPC n'est pas encore installée et que le compte n'est pas principal,
+   on échoue en douceur et on garde l'ancien slug pour cette session. */
+async function neutralizeMySlug(profile, affiliate) {
+  if (!affiliate || !slugNeedsNeutralization(affiliate.slug, profile)) {
+    return { affiliate, changed: false };
+  }
+  try {
+    const { data, error } = await sb.rpc('neutralize_my_slug');
+    if (!error && typeof data === 'string' && data && data !== affiliate.slug) {
+      const fresh = await fetchAffiliateById(affiliate.id);
+      if (fresh) return { affiliate: fresh, changed: true };
+      return { affiliate: { ...affiliate, slug: data }, changed: true };
+    }
+    if (!error && typeof data === 'string' && data === affiliate.slug) {
+      return { affiliate, changed: false };
+    }
+  } catch (e) { /* RPC absente ou indisponible : repli ci-dessous */ }
+
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const slug = neutralSlug();
+    const { data, error } = await sb.from('affiliates')
+      .update({ slug }).eq('id', affiliate.id).select().single();
+    if (!error && data) return { affiliate: data, changed: true };
+    if (error && error.code !== '23505') break; // 23505 = code déjà pris
+  }
+  return { affiliate, changed: false };
+}
+
 async function ensureProfileAndAffiliate(user, pending) {
   let { data: profile } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
   if (!profile) {
@@ -602,14 +658,18 @@ async function loadSession(user, principalCode, msgId) {
     localStorage.removeItem('em-pending-affiliate');
     const claimed = await tryClaimPrincipal(principalCode || '');
     if (claimed) r = await ensureProfileAndAffiliate(user, null);
-    enterApp(r.profile, r.affiliate, claimed);
+    /* Ancien lien avec nom : remplacé automatiquement avant l'affichage,
+       pour que Copier / Partager / Voir ma page utilisent le code neutre. */
+    const neutralized = await neutralizeMySlug(r.profile, r.affiliate);
+    r = { profile: r.profile, affiliate: neutralized.affiliate };
+    enterApp(r.profile, r.affiliate, claimed, neutralized.changed);
   } catch (e) {
     msg(msgId || 'loginMsg', 'Erreur de chargement du profil : ' + e.message, 'err');
     show(msgId === 'regMsg' ? 'view-register' : 'view-login');
   }
 }
 
-function enterApp(profile, affiliate, justClaimedPrincipal) {
+function enterApp(profile, affiliate, justClaimedPrincipal, linkNeutralized) {
   me = profile;
   myAffiliate = affiliate;
   const isPrincipal = profile.role === 'principal';
@@ -643,6 +703,9 @@ function enterApp(profile, affiliate, justClaimedPrincipal) {
 
   show('view-app');
   loadMyEvents();
+  if (linkNeutralized) {
+    msg('dashMsg', '✅ Ton lien de page de vente a été mis à jour automatiquement : il ne contient plus ton nom. Utilise le nouveau lien ci-dessus.', 'ok');
+  }
   if (justClaimedPrincipal && isPrincipal) {
     $('tabPrincipal').click();
     msg('principalMsg', '👑 Bienvenue, administrateur principal ! Tu vois ici tous les affiliés et leurs statistiques.', 'ok');
@@ -721,7 +784,7 @@ function renderStats() {
 }
 
 /* ---------- Vue administrateur principal ---------- */
-async function loadPrincipal() {
+async function loadPrincipal(autoNeutralize = true) {
   const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
   const [{ data: affiliates }, { data: profiles }, { data: events }] = await Promise.all([
     sb.from('affiliates').select('*').order('created_at', { ascending: true }),
@@ -743,6 +806,36 @@ async function loadPrincipal() {
     visites: stats[a.slug]?.visite || 0,
     clics: stats[a.slug]?.clic_achat || 0
   })).sort((a, b) => b.clics - a.clics || b.visites - a.visites);
+
+  /* Migration automatique : le principal est autorisé par le trigger à
+     remplacer les anciens slugs avec nom des autres affiliés. Le bouton
+     « Lien neutre » reste en secours. On recharge une seule fois après. */
+  if (autoNeutralize) {
+    let changedAny = false;
+    let changedMine = false;
+    for (const a of list) {
+      if (!slugNeedsNeutralization(a.slug, a.profile)) continue;
+      for (let attempt = 0; attempt < 10; attempt++) {
+        const { error } = await sb.from('affiliates')
+          .update({ slug: neutralSlug() }).eq('id', a.id);
+        if (!error) {
+          changedAny = true;
+          if (myAffiliate && a.id === myAffiliate.id) changedMine = true;
+          break;
+        }
+        if (error.code !== '23505') break;
+      }
+    }
+    if (changedAny) {
+      if (changedMine) {
+        const fresh = await fetchAffiliateById(myAffiliate.id);
+        if (fresh) enterApp(me, fresh, false, true);
+      }
+      await loadPrincipal(false);
+      msg('principalMsg', '✅ Les anciens liens contenant un nom ont été remplacés automatiquement par des codes neutres.', 'ok');
+      return;
+    }
+  }
 
   $('pAffilies').textContent = list.length;
   $('pVisites').textContent = list.reduce((s, a) => s + a.visites, 0);
