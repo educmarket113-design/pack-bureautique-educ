@@ -1878,6 +1878,90 @@ html{overflow-anchor:none}
 @media (prefers-reduced-motion:reduce){
   .book{animation:none}
 }
+/* ============================================================
+   CORRECTIONS V19 — audit complet tous appareils
+   1. Livre incontestablement visible sur PC : couverture
+      saturée cerclée, dos épais, tranche de pages épaisse,
+      logo réduit (la couverture domine), halo coloré derrière.
+   2. Carte prix aérée : aucun élément ne touche l'autre,
+      badge voyageur posé plus haut, hors du nom du pack.
+   3. Badge mobile réduit + titres de scène rétrécis pour ne
+      plus passer sous le badge ; WhatsApp rond sur PC.
+   4. Entrées de fiches adoucies (moins d'écrasement, donc
+      moins de recouvrement entre fiches pendant l'animation).
+   ============================================================ */
+.cov-word{background:linear-gradient(150deg,#3b82e6,#1d6fe0 52%,#0f4fae)}
+.cov-excel{background:linear-gradient(150deg,#22b573,#129a4e 52%,#0a6b34)}
+.cov-ppt{background:linear-gradient(150deg,#f26a3d,#dd4a20 52%,#a52f10)}
+.book-cover{box-shadow:22px 30px 56px rgba(0,0,0,.62),inset 0 0 0 2px rgba(255,255,255,.35),inset -10px 0 22px rgba(0,0,0,.28)}
+.book-cover::before{width:30px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.28) 42%,rgba(255,255,255,.30) 62%,rgba(255,255,255,.05) 82%,transparent)}
+.cover-logo{width:64%}
+.book-pages{inset:1.2% -5.2% 1.2% 3.5%;border:1px solid #c9c4b4;
+  background:repeating-linear-gradient(90deg,#ffffff 0 3px,#cfc9b8 3px 5px);
+  box-shadow:inset -16px 0 26px rgba(0,0,0,.22),6px 10px 24px rgba(0,0,0,.45)}
+.book-page-inner{border:1px solid #d8d3c4;box-shadow:inset 12px 0 22px rgba(0,0,0,.14)}
+.book-stage::before{content:"";position:absolute;left:50%;top:50%;width:150%;height:118%;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:-1}
+.scene-word .book-stage::before{background:radial-gradient(50% 50% at 50% 50%,rgba(43,116,224,.42),transparent 70%)}
+.scene-excel .book-stage::before{background:radial-gradient(50% 50% at 50% 50%,rgba(24,158,80,.42),transparent 70%)}
+.scene-ppt .book-stage::before{background:radial-gradient(50% 50% at 50% 50%,rgba(232,92,51,.42),transparent 70%)}
+/* Prix : respiration verticale, rien ne se touche */
+.prix-barre{margin-top:34px;line-height:1.35}
+.prix-actuel{margin-top:16px;line-height:1.04}
+.prix-economie{margin-top:24px;line-height:1.5}
+.prix-inclus{margin-top:42px}
+.final{padding-bottom:180px}
+/* Fiches : entrée plus douce, moins de recouvrement mutuel */
+.fiche.f1{transform:translateX(calc((1 - var(--f1,0))*-36vw)) translateY(calc((1 - var(--f1,0))*10px)) scale(calc(.74 + var(--f1,0)*.26)) rotate(calc((1 - var(--f1,0))*-2deg))}
+.fiche.f2{transform:translateX(calc((1 - var(--f2,0))*-36vw)) translateY(calc((1 - var(--f2,0))*10px)) scale(calc(.74 + var(--f2,0)*.26)) rotate(calc((1 - var(--f2,0))*-2deg))}
+.fiche.f3{transform:translateX(calc((1 - var(--f3,0))*-36vw)) translateY(calc((1 - var(--f3,0))*10px)) scale(calc(.74 + var(--f3,0)*.26)) rotate(calc((1 - var(--f3,0))*-2deg))}
+.fiche.f4{transform:translateX(calc((1 - var(--f4,0))*-36vw)) translateY(calc((1 - var(--f4,0))*10px)) scale(calc(.74 + var(--f4,0)*.26)) rotate(calc((1 - var(--f4,0))*-2deg))}
+.phone-fiche.pf1{transform:translateX(calc((1 - var(--pf1,0))*42vw)) translateY(calc((1 - var(--pf1,0))*14vh)) scale(calc(.72 + var(--pf1,0)*.28)) rotate(calc((1 - var(--pf1,0))*3deg))}
+.phone-fiche.pf2{transform:translateX(calc((1 - var(--pf2,0))*42vw)) translateY(calc((1 - var(--pf2,0))*7vh)) scale(calc(.72 + var(--pf2,0)*.28)) rotate(calc((1 - var(--pf2,0))*3deg))}
+.phone-fiche.pf3{transform:translateX(calc((1 - var(--pf3,0))*42vw)) translateY(0) scale(calc(.72 + var(--pf3,0)*.28)) rotate(calc((1 - var(--pf3,0))*3deg))}
+.phone-fiche.pf4{transform:translateX(calc((1 - var(--pf4,0))*42vw)) translateY(calc((1 - var(--pf4,0))*-7vh)) scale(calc(.72 + var(--pf4,0)*.28)) rotate(calc((1 - var(--pf4,0))*3deg))}
+.phone-fiche.pf5{transform:translateX(calc((1 - var(--pf5,0))*42vw)) translateY(calc((1 - var(--pf5,0))*-14vh)) scale(calc(.72 + var(--pf5,0)*.28)) rotate(calc((1 - var(--pf5,0))*3deg))}
+@media (min-width:861px){
+  .book{width:min(408px,27vw)}
+  .fiches{left:calc(50% + 20px)}
+  .hero-title{top:55%}
+  .hero-title h1{font-size:clamp(50px,4.9vw,72px)}
+  .prix-carte{padding-top:78px}
+  .prix-nom{padding:0 128px}
+  .prix-badge-anchor{top:-70px;right:26px}
+  /* WhatsApp rond sur PC : ne recouvre plus les textes à droite */
+  .whatsapp-float{width:58px;height:58px;padding:0;justify-content:center;border-radius:50%}
+  .whatsapp-float span{display:none}
+  .whatsapp-float img{width:41px;height:40px}
+}
+@media (min-width:861px) and (max-width:1024px){
+  .book{width:min(330px,31vw)}
+  .fiches{left:calc(50% - 6px)}
+}
+@media (min-width:861px) and (max-height:860px){
+  .book{width:min(330px,24.5vw)}
+  .hero-title{top:56%}
+  .hero-title h1{font-size:clamp(44px,4.4vw,58px)}
+}
+@media (max-width:860px){
+  .offer-badge{width:78px;height:78px}
+  .offer-badge .ob-label{font-size:9px}
+  .offer-badge .ob-value{font-size:18px}
+  .scene-label{width:calc(100vw - 176px)}
+  .scene-label h3{font-size:clamp(27px,7.4vw,34px)}
+  .fiche.f1{transform:translateX(calc((1 - var(--f1,0))*-16vw)) translateY(calc((1 - var(--f1,0))*-30vh)) scale(calc(.72 + var(--f1,0)*.28)) rotate(calc((1 - var(--f1,0))*-2deg))}
+  .fiche.f2{transform:translateX(calc((1 - var(--f2,0))*-16vw)) translateY(calc((1 - var(--f2,0))*-30vh)) scale(calc(.72 + var(--f2,0)*.28)) rotate(calc((1 - var(--f2,0))*-2deg))}
+  .fiche.f3{transform:translateX(calc((1 - var(--f3,0))*-16vw)) translateY(calc((1 - var(--f3,0))*-30vh)) scale(calc(.72 + var(--f3,0)*.28)) rotate(calc((1 - var(--f3,0))*-2deg))}
+  .fiche.f4{transform:translateX(calc((1 - var(--f4,0))*-16vw)) translateY(calc((1 - var(--f4,0))*-30vh)) scale(calc(.72 + var(--f4,0)*.28)) rotate(calc((1 - var(--f4,0))*-2deg))}
+  .phone-fiche.pf1,.phone-fiche.pf2,.phone-fiche.pf3,.phone-fiche.pf4,.phone-fiche.pf5{
+    transform:translateX(calc((1 - var(--pf1,0))*40vw)) scale(calc(.72 + var(--pf1,0)*.28)) rotate(calc((1 - var(--pf1,0))*3deg))}
+  .phone-fiche.pf2{transform:translateX(calc((1 - var(--pf2,0))*40vw)) scale(calc(.72 + var(--pf2,0)*.28)) rotate(calc((1 - var(--pf2,0))*3deg))}
+  .phone-fiche.pf3{transform:translateX(calc((1 - var(--pf3,0))*40vw)) scale(calc(.72 + var(--pf3,0)*.28)) rotate(calc((1 - var(--pf3,0))*3deg))}
+  .phone-fiche.pf4{transform:translateX(calc((1 - var(--pf4,0))*40vw)) scale(calc(.72 + var(--pf4,0)*.28)) rotate(calc((1 - var(--pf4,0))*3deg))}
+  .phone-fiche.pf5{transform:translateX(calc((1 - var(--pf5,0))*40vw)) scale(calc(.72 + var(--pf5,0)*.28)) rotate(calc((1 - var(--pf5,0))*3deg))}
+  .prix-carte{padding-top:52px}
+  .prix-nom{padding:0 56px}
+}
 </style>
 </head>
 <body>
