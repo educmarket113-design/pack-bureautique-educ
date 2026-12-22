@@ -186,7 +186,7 @@
   <section id="view-register" class="card hidden">
     <h2>Créer mon compte affilié</h2>
     <p class="sub">Remplis tes informations. Tu recevras un email de confirmation sur ton Gmail,
-    puis l'administrateur validera ton compte et ton lien de page de vente deviendra actif.</p>
+    puis ton compte affilié et ton lien de page de vente seront actifs immédiatement, sans validation.</p>
     <label for="regPrenom">Prénom</label>
     <input id="regPrenom" type="text" autocomplete="given-name" placeholder="Ton prénom">
     <label for="regNom">Nom</label>
@@ -468,12 +468,20 @@ async function ensureProfileAndAffiliate(user, pending) {
     const base = slugify(((pending?.prenom || profile.prenom) + '-' + (pending?.nom || profile.nom)).trim());
     for (let attempt = 0; attempt < 5 && !affiliate; attempt++) {
       const slug = attempt === 0 ? base : base + '-' + randomSuffix();
-      const { data, error } = await sb.from('affiliates').insert({
+      const row = {
         user_id: user.id,
         slug,
         ficsell_url: pending?.ficsell_url || '',
-        whatsapp: pending?.whatsapp || profile.whatsapp || ''
-      }).select().single();
+        whatsapp: pending?.whatsapp || profile.whatsapp || '',
+        status: 'actif' // inscription directe : actif immédiatement, sans validation
+      };
+      let { data, error } = await sb.from('affiliates').insert(row).select().single();
+      if (error && error.code === '42501') {
+        // Ancienne policy encore en place : repli sur le statut par défaut
+        // pour ne pas bloquer l'inscription le temps de la mise à jour SQL.
+        delete row.status;
+        ({ data, error } = await sb.from('affiliates').insert(row).select().single());
+      }
       if (!error) affiliate = data;
       else if (error.code !== '23505') throw error; // 23505 = slug déjà pris, on réessaie
     }
@@ -588,7 +596,7 @@ function enterApp(profile, affiliate) {
   $('helloTitle').textContent = 'Bonjour ' + (profile.prenom || '') + ' 👋';
   const statusText = {
     actif: '✅ Ton compte est actif. Partage ton lien : chaque vente te rapporte 50 % de commission via Ficsell.',
-    en_attente: '⏳ Ton compte est en attente de validation par l\'administrateur. Ton lien fonctionnera dès l\'activation.',
+    en_attente: '⏳ Ton compte est en cours d\'activation. Ton lien fonctionnera dès l\'activation.',
     desactive: '⛔ Ton compte est désactivé. Contacte l\'administrateur.'
   };
   $('statusLine').textContent = statusText[affiliate.status] || '';
@@ -710,18 +718,16 @@ async function loadPrincipal() {
   $('pVisites').textContent = list.reduce((s, a) => s + a.visites, 0);
   $('pClics').textContent = list.reduce((s, a) => s + a.clics, 0);
 
-  const statusLabel = { actif: 'Actif', en_attente: 'En attente', desactive: 'Désactivé' };
+  const statusLabel = { actif: 'Actif', en_attente: 'À activer', desactive: 'Désactivé' };
   $('affRows').innerHTML = list.length ? list.map((a) => {
     const name = esc(((a.profile.prenom || '') + ' ' + (a.profile.nom || '')).trim() || a.slug);
     const crown = a.profile.role === 'principal' ? ' 👑' : '';
     let actions = '';
-    if (a.status === 'en_attente') {
-      actions = '<button class="btn btn-vert btn-small" data-act="actif" data-id="' + a.id + '">Valider</button>' +
-                '<button class="btn btn-danger btn-small" data-act="desactive" data-id="' + a.id + '">Refuser</button>';
-    } else if (a.status === 'actif' && a.profile.role !== 'principal') {
+    if (a.status === 'actif' && a.profile.role !== 'principal') {
       actions = '<button class="btn btn-danger btn-small" data-act="desactive" data-id="' + a.id + '">Désactiver</button>';
-    } else if (a.status === 'desactive') {
-      actions = '<button class="btn btn-vert btn-small" data-act="actif" data-id="' + a.id + '">Réactiver</button>';
+    } else if (a.status !== 'actif') {
+      actions = '<button class="btn btn-vert btn-small" data-act="actif" data-id="' + a.id + '">' +
+        (a.status === 'desactive' ? 'Réactiver' : 'Activer') + '</button>';
     }
     return '<tr><td><b>' + name + crown + '</b><br><span style="color:var(--gris-clair);font-size:12.5px">' +
       esc(a.profile.email || '') + '<br>?ref=' + esc(a.slug) + '</span></td>' +
