@@ -1783,6 +1783,101 @@ html{overflow-anchor:none}
   .phone-fiches{width:820px}
   .phone-stage{width:380px}
 }
+
+/* ============================================================
+   CORRECTIONS V18 — affichage PC (retour utilisateur du soir)
+   Défauts vus sur PC : écritures superposées au titre et aux
+   trois logos de l'accueil (les logos traversaient le titre
+   en mi-scroll et se posaient sur la pastille « Pack complet »
+   en fin de scène, titre comme écrit sur une bande) ; guides
+   PDF : titre et livre trop collés, fiches superposées au
+   titre, dernière fiche masquée par la barre d'achat, et livre
+   jamais au centre (le palier desktop V17 écrasait le left
+   animé du livre, figé à gauche dès le départ).
+   Tout est limité au desktop/tablette (min-width:861px) :
+   le mobile validé n'est pas touché.
+   ============================================================ */
+@media (min-width:861px){
+  /* --- Accueil : les logos montent PLUS HAUT et finissent
+         nettement au-dessus de la pastille et du titre --- */
+  .hero-logo.l-word{transform:translate(-178%,-46%) translateY(calc(pow(var(--move,0),.65)*-43.5vh)) translateX(calc(var(--move,0)*-11vw)) scale(calc(1 - var(--move,0)*.4))}
+  .hero-logo.l-excel{transform:translate(-50%,-24%) translateY(calc(pow(var(--move,0),.65)*-47.5vh)) translateX(calc(var(--move,0)*-11vw)) scale(calc(1 - var(--move,0)*.4))}
+  .hero-logo.l-ppt{transform:translate(78%,-46%) translateY(calc(pow(var(--move,0),.65)*-43.5vh)) translateX(calc(var(--move,0)*-11vw)) scale(calc(1 - var(--move,0)*.4))}
+  /* Le titre ne devient visible qu'une fois les logos dégagés
+     vers le haut : aucun croisement texte/logos en mi-scroll.
+     Il apparaît toujours progressivement, dès le premier geste
+     le PC et les logos bougent (pilotage inchangé). */
+  .hero-title{top:54%;
+    opacity:clamp(0,calc((var(--title,0) - .42)*2.3),1);
+    transform:translate(-50%,-50%) translateY(calc((1 - clamp(0,calc((var(--title,0) - .42)*2.3),1))*42px))}
+  .hero-badge{margin-bottom:18px}
+  /* PC un peu plus à droite en fin de scène : le texte du
+     titre ne passe plus sur l'écran du PC */
+  .laptop-stage{transform:translate(-50%,-50%) translateX(calc(var(--move,0)*27vw)) translateY(calc(var(--move,0)*-2vh)) scale(calc(1 - var(--move,0)*.24))}
+
+  /* --- Guides : le livre démarre GRAND AU CENTRE puis se range
+         petit à gauche (left animé restauré), vrai espace entre
+         le titre, le livre et les fiches --- */
+  .scene-label{top:22px}
+  .book-stage{left:calc(50% - var(--move,0)*min(330px,27vw));top:54%;
+    transform:translate(-50%,-50%) scale(calc(1 - var(--move,0)*.28))}
+  .book{width:min(392px,26.5vw)}
+  /* Livre ouvert lisible comme un livre : en s'ouvrant, il pivote
+     vers le spectateur pour que la couverture (logo seul) et les
+     pages restent toutes deux visibles, pas un logo écrasé. */
+  .book{animation:livreFlottePC 5.6s ease-in-out infinite alternate}
+  .scene-excel .book{animation-delay:-1.8s}
+  .scene-ppt .book{animation-delay:-3.4s}
+  .fiches{left:calc(50% + 6px);right:auto;width:min(640px,44vw);top:54%;gap:12px}
+  .fiche{padding:18px 24px}
+  .fiche h4{font-size:23px}
+  .fiche p{font-size:16.5px}
+}
+@keyframes livreFlottePC{
+  from{transform:rotateY(calc(-20deg + var(--move,0)*26deg)) rotateX(3deg) translateY(0)}
+  to{transform:rotateY(calc(-20deg + var(--move,0)*26deg)) rotateX(3deg) translateY(-6px)}}
+@media (min-width:861px) and (max-width:1024px){
+  .hero-title{left:35%;width:min(540px,56vw)}
+  .hero-title h1{font-size:clamp(42px,5.6vw,56px)}
+  .book{width:min(330px,31vw)}
+  .book-stage{left:calc(50% - var(--move,0)*min(265px,26vw))}
+  .fiches{left:calc(50% - 6px);width:min(500px,49vw);gap:10px}
+  .fiche{padding:14px 18px}
+  .fiche h4{font-size:19.5px}
+  .fiche p{font-size:14.5px}
+}
+@media (min-width:1025px){
+  .hero-title{left:35.5%;width:min(680px,50vw)}
+  .hero-title h1{font-size:clamp(54px,5.2vw,80px)}
+  .hero-title p{font-size:23px}
+}
+/* Écrans PC courts (768–860 px de haut, très courants) :
+   titre, livre et fiches compacts pour tenir entre le haut
+   de l'écran et la barre d'achat, sans rien superposer. */
+@media (min-width:861px) and (max-height:860px){
+  .hero-title{top:55%}
+  .hero-title h1{font-size:clamp(44px,4.6vw,60px)}
+  .hero-title p{font-size:19px;margin:16px auto 22px;line-height:1.5}
+  .hero-badge{margin-bottom:14px}
+  .hero-title .cta{padding:16px 34px;min-height:58px}
+  .hero-title .cta-note{margin-top:10px;font-size:15px}
+  .scene-label{top:16px}
+  .scene-label h3{font-size:40px}
+  .book{width:min(330px,24.5vw)}
+  .book-stage{top:54%}
+  .fiches{top:54.5%;gap:9px}
+  .fiche{padding:13px 19px;border-radius:19px}
+  .fiche h4{font-size:20.5px}
+  .fiche h4 .pt{width:32px;height:32px;font-size:16px}
+  .fiche p{font-size:15px;margin-top:4px;line-height:1.42}
+  /* WhatsApp en pastille ronde : ne recouvre plus la dernière fiche */
+  .whatsapp-float{width:56px;height:56px;padding:0;justify-content:center;border-radius:50%}
+  .whatsapp-float span{display:none}
+  .whatsapp-float img{width:40px;height:39px}
+}
+@media (prefers-reduced-motion:reduce){
+  .book{animation:none}
+}
 </style>
 </head>
 <body>
