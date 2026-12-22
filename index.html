@@ -77,10 +77,10 @@ document.documentElement.className+=" js";
           if (cta) cta.tabIndex = on ? 0 : -1;
         }
       }
-      /* Le badge « Offre −85 % » n'est volontairement PAS piloté
-         ici : autocollant fixe en avant-plan (voir CSS), il reste
-         visible en haut à droite pendant tout le défilement,
-         du haut jusqu'en bas de la page, sans jamais s'effacer. */
+      /* Le badge « Offre −85 % » n'est pas piloté ici : autocollant
+         fixe en haut à droite pendant tout le défilement, il ne
+         quitte son coin qu'à l'arrivée sur la section prix, où le
+         script principal le fait voyager jusqu'à côté du prix. */
     }
     var moved = y !== lastY;
     lastY = y;
@@ -1599,6 +1599,190 @@ html{overflow-anchor:none}
 @media (prefers-reduced-motion:reduce){
   .offer-badge-in,.offer-badge-in::after,.offer-badge .ob-seal{animation:none}
 }
+
+/* ============================================================
+   CORRECTIONS V17
+   1. Badge « Offre −85 % » remonté tout en haut à droite. Il
+      reste collé en avant-plan pendant tout le défilement,
+      puis, à l'arrivée sur la section prix, le même sceau
+      voyage en animation liée au scroll et vient se poser sur
+      le coin supérieur droit de la carte prix, à côté du prix
+      barré et du prix actuel. En remontant, il repart se
+      recoller en haut à droite. Le pilotage est dans le script
+      principal (transform uniquement, aucun reflow) ; l'ancre
+      invisible .prix-badge-anchor marque son emplacement
+      d'atterrissage dans la carte, et l'ancienne pastille
+      « −85 % » de la carte est masquée quand le vol est actif
+      pour éviter tout doublon.
+   2. Ordinateur : la page occupe vraiment l'espace. Conteneur
+      élargi, typographies et visuels à l'échelle du grand
+      écran, grilles étalées (problèmes, chiffres, bonus,
+      public, prix en deux colonnes). Le téléphone garde sa
+      mise en page validée ; la tablette a son propre palier.
+   ============================================================ */
+/* --- 1. Badge plus haut + emplacement d'atterrissage --- */
+.offer-badge{top:calc(6px + env(safe-area-inset-top,0px));
+  right:calc(10px + env(safe-area-inset-right,0px))}
+.offer-badge.is-flying{will-change:transform;
+  filter:drop-shadow(0 26px 30px rgba(0,0,0,.65)) drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.prix-badge-anchor{position:absolute;top:-56px;right:22px;width:106px;height:106px;
+  pointer-events:none}
+.badge-flight .prix-badge{display:none}
+.badge-flight .prix-carte{animation:none}
+@media (max-width:860px){
+  .offer-badge{width:90px;height:90px;
+    top:calc(4px + env(safe-area-inset-top,0px));
+    right:calc(8px + env(safe-area-inset-right,0px))}
+  .prix-carte{margin-top:56px}
+  .prix-badge-anchor{top:-44px;right:14px;width:88px;height:88px}
+}
+@media (max-width:380px){
+  .offer-badge{width:84px;height:84px;
+    top:calc(4px + env(safe-area-inset-top,0px));
+    right:calc(7px + env(safe-area-inset-right,0px))}
+}
+@media (max-width:340px){
+  /* Très étroit : sceau réduit pour rester tout en haut sans
+     jamais toucher la pancarte centrée (148 px de large). */
+  .offer-badge{width:76px;height:76px;
+    right:calc(6px + env(safe-area-inset-right,0px))}
+  .offer-badge .ob-label{font-size:9.5px}
+  .offer-badge .ob-value{font-size:19px}
+}
+
+/* --- 2a. Tablette (861–1024 px) : palier intermédiaire --- */
+@media (min-width:861px) and (max-width:1024px){
+  .wrap{width:min(960px,94vw)}
+  .section-pad{padding:84px 0}
+  h2{font-size:clamp(40px,5.6vw,54px)}
+  .lead{font-size:20px}
+  .laptop-stage{width:min(680px,72vw);
+    transform:translate(-50%,-50%) translateX(calc(var(--move,0)*27vw)) translateY(calc(var(--move,0)*-2vh)) scale(calc(1 - var(--move,0)*.24))}
+  .hero-title{left:35%;width:min(560px,57vw)}
+  .hero-title h1{font-size:clamp(44px,6vw,58px)}
+  .hero-logo{width:clamp(104px,14vw,148px)}
+  .book{width:min(300px,29vw)}
+  .book-stage{left:calc(50% - min(250px,25vw))}
+  .fiches{left:calc(50% - 30px);width:min(500px,50vw)}
+  .fiche{padding:15px 19px}
+  .fiche h4{font-size:20px}
+  .fiche p{font-size:15px}
+  .phone-fiches{left:3.5vw;width:54vw}
+  .phone-stage{right:3.5vw;width:min(300px,31vw)}
+  .phone-fiche{padding:13px 22px 13px 17px}
+  .phone-fiche h4{font-size:21px}
+  .phone-fiche p{font-size:15px}
+  .stats{gap:12px}
+  .stat{padding:28px 10px 22px}
+  .stat b{font-size:38px}
+  .stat span{font-size:14.5px}
+  .public .public-grid{max-width:none;gap:20px}
+  .prix-carte{max-width:860px}
+  .sticky-cta .inner{max-width:820px}
+}
+
+/* --- 2b. Ordinateur (≥1025 px) : occuper l'espace --- */
+@media (min-width:1025px){
+  .wrap{width:min(1460px,94.5vw)}
+  .section-pad{padding:clamp(96px,8vw,150px) 0}
+  h2{font-size:clamp(44px,4.6vw,68px)}
+  .lead{font-size:clamp(20px,1.7vw,24px);max-width:900px}
+  .centre h2{max-width:1040px}
+  .centre .lead{max-width:880px}
+  .kicker{font-size:14.5px}
+  /* Accueil : PC et titre à l'échelle du grand écran */
+  .laptop-stage{width:min(940px,63vw);
+    transform:translate(-50%,-50%) translateX(calc(var(--move,0)*24vw)) translateY(calc(var(--move,0)*-2vh)) scale(calc(1 - var(--move,0)*.22))}
+  .hero-title{left:36.5%;width:min(700px,52vw)}
+  .hero-title h1{font-size:clamp(56px,5.4vw,84px)}
+  .hero-title p{font-size:24px;max-width:660px}
+  .hero-logo{width:clamp(120px,12.5vw,190px)}
+  /* Problèmes + solution étalés sur la largeur */
+  .probleme>.wrap>.reveal{max-width:980px!important}
+  .pain-list{gap:22px 26px}
+  .pain-list li{padding:20px 24px;padding-right:56px;font-size:17.5px}
+  .pain-list li small{font-size:15.5px}
+  .solution-phrase{max-width:1100px}
+  .solution-grid{gap:clamp(48px,5vw,84px)}
+  .solution-sous-titre{font-size:clamp(32px,3vw,44px)}
+  .stats{gap:22px;margin-top:72px}
+  .stat{padding:38px 20px 30px}
+  .stat b{font-size:clamp(44px,3.6vw,58px)}
+  .stat span{font-size:17px}
+  /* Guides : livre et fiches répartis sur toute la largeur */
+  .scene-label h3{font-size:clamp(44px,4.2vw,64px)}
+  .book{width:min(380px,26vw)}
+  .book-stage{left:calc(50% - min(310px,22vw))}
+  .fiches{left:calc(50% + 10px);width:min(680px,46vw);gap:14px}
+  .fiche{padding:22px 28px}
+  .fiche h4{font-size:25px}
+  .fiche p{font-size:17.5px}
+  .cta-band{padding:84px 0}
+  .cta-band h3{font-size:clamp(36px,3.6vw,52px)}
+  /* Bonus : rail large, détail qui respire, grilles étalées */
+  .bonus-layout{grid-template-columns:400px minmax(0,1fr);gap:64px;margin-top:64px}
+  .bonus-band{min-height:98px;padding:16px 28px 16px 18px}
+  .bonus-band .pack{width:72px;height:72px}
+  .bonus-band .b-titre{font-size:21px}
+  .bonus-detail{--pad:48px;margin-bottom:76px}
+  .bonus-detail h3{font-size:clamp(36px,3.2vw,50px)}
+  .bonus-detail>p{font-size:19.5px}
+  .grille{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+  .grille li{padding:20px 22px;font-size:18px}
+  .ebook{padding:32px 26px}
+  .ebook img{width:96px}
+  .ebook b{font-size:36px}
+  .templates-visuel{gap:36px}
+  .templates-visuel img{width:205px}
+  .templates-visuel p{font-size:20px}
+  .sous-bloc-body{padding:32px}
+  /* Récapitulatif téléphone : fiches et téléphone écartés */
+  .phone-head{padding:0 140px}
+  .phone-head h2{font-size:clamp(38px,3.9vw,56px)}
+  .phone-fiches{left:max(4vw,calc(50% - 720px));width:min(780px,53vw);gap:14px}
+  .phone-stage{right:max(4vw,calc(50% - 720px));width:min(360px,25vw)}
+  .phone-fiche{padding:18px 32px 18px 24px}
+  .phone-fiche h4{font-size:26px}
+  .phone-fiche p{font-size:17px}
+  /* Public : deux colonnes larges et lisibles */
+  .public .public-grid{max-width:1280px;gap:26px;margin-top:64px}
+  .public .public-grid li{padding:32px 30px}
+  .public .public-grid .pub-ic{font-size:42px}
+  .public .public-grid b{font-size:24px}
+  .public .public-grid li span:not(.pub-ic){font-size:18px}
+  /* Avertissement + FAQ élargis */
+  .warning-box{padding:64px 72px}
+  .warning p{font-size:24px;max-width:980px}
+  .warning-steps{gap:20px}
+  .warning-steps div{padding:26px;font-size:19px}
+  .faq-list{max-width:1020px}
+  .faq summary{font-size:22px;padding:26px 32px}
+  .faq details p{font-size:19px;padding:0 32px 28px}
+  /* Prix : grande carte, contenu inclus en deux colonnes */
+  .final .logos-row img{width:clamp(120px,11vw,170px)}
+  .prix-carte{max-width:1020px;margin-top:64px;padding:64px 72px 54px}
+  .prix-actuel{font-size:clamp(84px,8vw,128px)}
+  .prix-inclus{max-width:860px;grid-template-columns:1fr 1fr;gap:18px 40px;margin-top:44px}
+  .prix-inclus li{font-size:19px}
+  .prix-cta{width:min(600px,100%)}
+  .prix-note{max-width:640px;font-size:17px}
+  .sticky-cta .inner{max-width:900px}
+  .sticky-cta .txt{font-size:19px}
+  .sticky-cta .txt small{font-size:15.5px}
+}
+@media (min-width:1200px){
+  /* Problèmes : trois colonnes de feuilles sur grand écran */
+  .pain-list{grid-template-columns:repeat(3,1fr)}
+}
+@media (min-width:1600px){
+  .wrap{width:min(1520px,94vw)}
+  h2{font-size:72px}
+  .laptop-stage{width:min(1020px,60vw)}
+  .hero-title{width:760px}
+  .fiches{width:720px}
+  .phone-fiches{width:820px}
+  .phone-stage{width:380px}
+}
 </style>
 </head>
 <body>
@@ -2045,6 +2229,7 @@ html{overflow-anchor:none}
     <h2>Prêt à maîtriser Word,<br>Excel et PowerPoint&nbsp;?</h2>
     <p class="lead" style="margin-left:auto;margin-right:auto">Tout le pack, en un seul achat&nbsp;: les 3 formations et les 4 bonus, à télécharger juste après le paiement.</p>
     <div class="prix-carte" aria-label="Offre : pack bureautique complet à 7 803 FCFA au lieu de 51 000 FCFA">
+      <span class="prix-badge-anchor" aria-hidden="true"></span>
       <span class="prix-badge">−85&nbsp;%</span>
       <p class="prix-nom">Pack bureautique complet<small>Word · Excel · PowerPoint + 4 bonus</small></p>
       <p class="prix-barre">Au lieu de <s>51&nbsp;000 FCFA</s></p>
@@ -2112,6 +2297,63 @@ html{overflow-anchor:none}
   var stickyCta = document.getElementById("stickyCta");
   var vh = window.innerHeight, docH = 1;
 
+  /* Badge « Offre −85 % » : autocollant fixe en haut à droite
+     pendant tout le défilement, puis, quand la carte prix entre
+     dans l'écran, le même sceau voyage (progression liée au
+     scroll, donc fluide dans les deux sens) et vient se poser
+     sur son ancre au coin de la carte, à côté du prix. En
+     remontant au-dessus de la section prix, il repart se
+     recoller en haut à droite. Transform uniquement : aucun
+     reflow, aucun clic bloqué (pointer-events:none en CSS).
+     Sans JS ou en mouvement réduit, l'ancienne pastille de la
+     carte reste affichée et le sceau reste en haut. */
+  var offerBadge = document.getElementById("offerBadge");
+  var prixCarte = document.querySelector(".prix-carte");
+  var prixAnchor = document.querySelector(".prix-badge-anchor");
+  var badgeFlight = !!(offerBadge && prixCarte && prixAnchor && !reduced);
+  var badgeHomeX = 0, badgeHomeY = 0, badgeCardTop = Infinity, badgeT = 0;
+  if (badgeFlight) document.documentElement.classList.add("badge-flight");
+  function measureBadgeHome(){
+    if (!badgeFlight) return;
+    var prev = offerBadge.style.transform;
+    offerBadge.style.transform = "none";
+    var r = offerBadge.getBoundingClientRect();
+    badgeHomeX = r.left + r.width / 2;
+    badgeHomeY = r.top + r.height / 2;
+    offerBadge.style.transform = prev;
+  }
+  function updateBadge(y){
+    if (!badgeFlight) return;
+    /* Loin au-dessus de la section prix : rien ne change, le
+       sceau reste collé en haut à droite, sans aucune mesure. */
+    if (badgeT === 0 && badgeCardTop - y > vh * 1.55) return;
+    var cr = prixCarte.getBoundingClientRect();
+    var start = vh * 0.94, end = vh * 0.36;
+    var raw = clamp((start - cr.top) / (start - end));
+    /* smootherstep : départ et atterrissage en douceur */
+    var t = raw * raw * raw * (raw * (raw * 6 - 15) + 10);
+    if (t <= 0) {
+      if (badgeT !== 0) {
+        badgeT = 0;
+        offerBadge.style.transform = "";
+        offerBadge.classList.remove("is-flying");
+      }
+      return;
+    }
+    var ar = prixAnchor.getBoundingClientRect();
+    var dxTotal = (ar.left + ar.width / 2) - badgeHomeX;
+    var dyTotal = (ar.top + ar.height / 2) - badgeHomeY;
+    var arc = Math.sin(Math.PI * t);
+    var dx = dxTotal * t - arc * Math.min(56, Math.abs(dxTotal) * 0.18 + 18);
+    var dy = dyTotal * t - arc * 34;
+    var scale = 1 + arc * 0.13 - t * 0.07;
+    var rot = -7 * t - 9 * arc;
+    offerBadge.style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) +
+      "px,0) rotate(" + rot.toFixed(2) + "deg) scale(" + scale.toFixed(3) + ")";
+    offerBadge.classList.add("is-flying");
+    badgeT = t;
+  }
+
   function applyScene(sc){
     /* L'accueil est piloté par le script armé en tête de page
        (réponse dès le premier geste) ; ce repli ne sert que si
@@ -2169,6 +2411,10 @@ html{overflow-anchor:none}
       sc.range = Math.max(1, sc.el.offsetHeight - vh);
     });
     docH = Math.max(1, document.documentElement.scrollHeight - vh);
+    if (badgeFlight) {
+      measureBadgeHome();
+      badgeCardTop = prixCarte.getBoundingClientRect().top + y;
+    }
   }
 
   var rafId = null, lastProgress = -1, lastFrameY = -1;
@@ -2184,6 +2430,7 @@ html{overflow-anchor:none}
       sc.p = sc.target = clamp((y - sc.top) / sc.range);
       applyScene(sc);
     });
+    updateBadge(y);
     var pr = clamp(y / docH);
     if (Math.abs(pr - lastProgress) > 0.0004) {
       lastProgress = pr;
