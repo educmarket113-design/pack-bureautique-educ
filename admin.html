@@ -173,6 +173,11 @@
       <input id="loginPwd" type="password" autocomplete="current-password" placeholder="Ton code secret">
       <button type="button" class="eye" data-eye="loginPwd" aria-label="Afficher le code">👁️</button>
     </div>
+    <label for="loginPrincipalCode">Code administrateur principal (optionnel)</label>
+    <div class="pwd">
+      <input id="loginPrincipalCode" type="password" autocomplete="off" placeholder="Laisse vide si tu es affilié">
+      <button type="button" class="eye" data-eye="loginPrincipalCode" aria-label="Afficher le code administrateur principal">👁️</button>
+    </div>
     <div style="height:18px"></div>
     <button id="btnLogin" class="btn btn-metal">Se connecter</button>
     <div id="loginMsg" class="msg"></div>
@@ -206,6 +211,11 @@
     <div class="pwd">
       <input id="regPwd2" type="password" autocomplete="new-password" placeholder="Le même code, encore une fois">
       <button type="button" class="eye" data-eye="regPwd2" aria-label="Afficher le code">👁️</button>
+    </div>
+    <label for="regPrincipalCode">Code administrateur principal (optionnel)</label>
+    <div class="pwd">
+      <input id="regPrincipalCode" type="password" autocomplete="off" placeholder="Laisse vide si tu es affilié">
+      <button type="button" class="eye" data-eye="regPrincipalCode" aria-label="Afficher le code administrateur principal">👁️</button>
     </div>
     <div style="height:18px"></div>
     <button id="btnRegister" class="btn btn-metal">Créer mon compte</button>
@@ -500,6 +510,7 @@ $('btnRegister').onclick = async () => {
   const ficsell = $('regFicsell').value.trim();
   const pwd = $('regPwd').value;
   const pwd2 = $('regPwd2').value;
+  const principalCode = $('regPrincipalCode').value;
   if (!prenom || !nom) return msg('regMsg', 'Entre ton prénom et ton nom.', 'err');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg('regMsg', 'Entre un Gmail valide.', 'err');
   if (whatsapp.length < 8) return msg('regMsg', 'Entre ton numéro WhatsApp avec l\'indicatif pays (ex. 2290167147258).', 'err');
@@ -507,6 +518,7 @@ $('btnRegister').onclick = async () => {
   if (pwd.length < 6) return msg('regMsg', 'Ton code secret doit faire au moins 6 caractères.', 'err');
   if (pwd !== pwd2) return msg('regMsg', 'Les deux codes secrets ne sont pas identiques.', 'err');
 
+  $('regPrincipalCode').value = '';
   $('btnRegister').disabled = true;
   const pending = { prenom, nom, whatsapp, ficsell_url: ficsell };
   localStorage.setItem('em-pending-affiliate', JSON.stringify(pending));
@@ -517,15 +529,10 @@ $('btnRegister').onclick = async () => {
   $('btnRegister').disabled = false;
   if (error) return msg('regMsg', 'Erreur : ' + error.message, 'err');
   if (data.session && data.user) {
-    try {
-      const r = await ensureProfileAndAffiliate(data.user, pending);
-      localStorage.removeItem('em-pending-affiliate');
-      return enterApp(r.profile, r.affiliate);
-    } catch (e) {
-      return msg('regMsg', 'Compte créé, mais erreur de profil : ' + e.message, 'err');
-    }
+    return loadSession(data.user, principalCode, 'regMsg');
   }
-  msg('regMsg', '✅ Compte créé ! Ouvre ton Gmail et clique le lien de confirmation, puis reviens te connecter ici.', 'ok');
+  msg('regMsg', '✅ Compte créé ! Ouvre ton Gmail et clique le lien de confirmation, puis reviens te connecter ici.' +
+    (principalCode ? ' À la connexion, entre aussi ton code administrateur principal.' : ''), 'ok');
 };
 
 /* ---------- Connexion ---------- */
@@ -534,7 +541,9 @@ $('btnLogin').onclick = async () => {
   if (!configured) return msg('loginMsg', 'La base de données n\'est pas encore branchée (voir le bandeau en haut).', 'err');
   const email = $('loginEmail').value.trim();
   const pwd = $('loginPwd').value;
+  const principalCode = $('loginPrincipalCode').value;
   if (!email || !pwd) return msg('loginMsg', 'Entre ton Gmail et ton code secret.', 'err');
+  $('loginPrincipalCode').value = '';
   $('btnLogin').disabled = true;
   const { data, error } = await sb.auth.signInWithPassword({ email, password: pwd });
   $('btnLogin').disabled = false;
@@ -544,7 +553,7 @@ $('btnLogin').onclick = async () => {
         ? 'Ton email n\'est pas encore confirmé : ouvre ton Gmail et clique le lien reçu.'
         : 'Gmail ou code secret incorrect.', 'err');
   }
-  await loadSession(data.user);
+  await loadSession(data.user, principalCode);
 };
 
 /* ---------- Code oublié / nouveau code ---------- */
@@ -570,20 +579,34 @@ $('btnReset').onclick = async () => {
 };
 
 /* ---------- Entrée dans l'application ---------- */
-async function loadSession(user) {
-  let pending = null;
-  try { pending = JSON.parse(localStorage.getItem('em-pending-affiliate') || 'null'); } catch (e) {}
+/* Code administrateur principal : vérifié uniquement côté Supabase (RPC).
+   Le code n'est jamais stocké. Vide, faux ou erreur = simple affilié. */
+async function tryClaimPrincipal(principalCode) {
+  if (!principalCode) return false;
   try {
-    const r = await ensureProfileAndAffiliate(user, pending);
-    localStorage.removeItem('em-pending-affiliate');
-    enterApp(r.profile, r.affiliate);
+    const { data, error } = await sb.rpc('claim_principal', { p_code: principalCode });
+    return !error && data === true;
   } catch (e) {
-    msg('loginMsg', 'Erreur de chargement du profil : ' + e.message, 'err');
-    show('view-login');
+    return false;
   }
 }
 
-function enterApp(profile, affiliate) {
+async function loadSession(user, principalCode, msgId) {
+  let pending = null;
+  try { pending = JSON.parse(localStorage.getItem('em-pending-affiliate') || 'null'); } catch (e) {}
+  try {
+    let r = await ensureProfileAndAffiliate(user, pending);
+    localStorage.removeItem('em-pending-affiliate');
+    const claimed = await tryClaimPrincipal(principalCode || '');
+    if (claimed) r = await ensureProfileAndAffiliate(user, null);
+    enterApp(r.profile, r.affiliate, claimed);
+  } catch (e) {
+    msg(msgId || 'loginMsg', 'Erreur de chargement du profil : ' + e.message, 'err');
+    show(msgId === 'regMsg' ? 'view-register' : 'view-login');
+  }
+}
+
+function enterApp(profile, affiliate, justClaimedPrincipal) {
   me = profile;
   myAffiliate = affiliate;
   const isPrincipal = profile.role === 'principal';
@@ -617,6 +640,10 @@ function enterApp(profile, affiliate) {
 
   show('view-app');
   loadMyEvents();
+  if (justClaimedPrincipal && isPrincipal) {
+    $('tabPrincipal').click();
+    msg('principalMsg', '👑 Bienvenue, administrateur principal ! Tu vois ici tous les affiliés et leurs statistiques.', 'ok');
+  }
 }
 
 $('btnCopy').onclick = async () => {
@@ -781,6 +808,8 @@ $('btnSavePwd').onclick = async () => {
 };
 
 $('btnLogout').onclick = async () => {
+  $('loginPrincipalCode').value = '';
+  $('regPrincipalCode').value = '';
   await sb.auth.signOut();
   me = null; myAffiliate = null;
   $('roleBadge').classList.add('hidden');
