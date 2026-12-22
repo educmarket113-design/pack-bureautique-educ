@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Espace affiliés — Educ Market</title>
+<style>
+  :root{
+    --noir:#0a0a0b; --gris-fonce:#17181a; --gris:#232427; --gris-moyen:#3a3b3f;
+    --gris-clair:#9a9ba1; --blanc:#f5f5f6; --argent:#d7d8dc;
+    --vert:#22c55e; --rouge:#ef4444; --orange:#f59e0b;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%,#26272b 0%,var(--noir) 55%);
+    color:var(--blanc);min-height:100dvh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 64px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px 22px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .logo{
+    width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(145deg,#f5f5f6,#9a9ba1);color:#0a0a0b;
+    font-weight:800;font-size:20px;letter-spacing:-.5px;
+  }
+  .brand h1{font-size:19px;font-weight:750;letter-spacing:-.2px}
+  .brand p{font-size:12.5px;color:var(--gris-clair)}
+  .badge{
+    font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;
+    background:var(--gris);color:var(--argent);border:1px solid var(--gris-moyen);
+    white-space:nowrap;
+  }
+  .badge.principal{background:linear-gradient(145deg,#f5f5f6,#c9cacf);color:#0a0a0b;border:none}
+  .card{
+    background:linear-gradient(180deg,#1b1c1f,#141517);
+    border:1px solid #2a2b2f;border-radius:var(--radius);
+    padding:22px;margin-bottom:16px;
+    box-shadow:0 18px 40px rgba(0,0,0,.45);
+  }
+  .card h2{font-size:17px;font-weight:730;margin-bottom:6px}
+  .card .sub{font-size:13.5px;color:var(--gris-clair);line-height:1.5;margin-bottom:16px}
+  .hidden{display:none!important}
+  label{display:block;font-size:13px;font-weight:650;color:var(--argent);margin:14px 0 6px}
+  input{
+    width:100%;padding:13px 14px;border-radius:12px;font-size:16px;
+    background:#0f1012;border:1px solid var(--gris-moyen);color:var(--blanc);
+    outline:none;transition:border-color .15s;
+  }
+  input:focus{border-color:#c9cacf}
+  input::placeholder{color:#5c5d63}
+  .pwd{position:relative}
+  .pwd input{padding-right:48px}
+  .eye{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:38px;height:38px;border:none;border-radius:10px;cursor:pointer;
+    background:transparent;color:var(--gris-clair);font-size:18px;
+    display:grid;place-items:center;
+  }
+  .eye:active{background:var(--gris)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 20px;border-radius:12px;border:none;cursor:pointer;
+    font-size:15px;font-weight:720;text-decoration:none;
+    transition:transform .08s,opacity .15s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn[disabled]{opacity:.55;pointer-events:none}
+  .btn-metal{
+    background:linear-gradient(145deg,#ffffff,#b9babf);color:#0a0a0b;width:100%;
+    box-shadow:0 8px 22px rgba(255,255,255,.08);
+  }
+  .btn-ghost{background:var(--gris);color:var(--blanc);border:1px solid var(--gris-moyen)}
+  .btn-small{padding:8px 13px;font-size:13px;border-radius:10px}
+  .btn-danger{background:transparent;color:var(--rouge);border:1px solid #4a2326}
+  .btn-vert{background:#12351f;color:#4ade80;border:1px solid #1d5231}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row .btn{flex:1}
+  .link{color:var(--argent);font-weight:650;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .center{text-align:center}
+  .msg{border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:14px;display:none}
+  .msg.err{display:block;background:#2a1214;border:1px solid #5b2126;color:#fca5a5}
+  .msg.ok{display:block;background:#0f2a18;border:1px solid #1d5231;color:#86efac}
+  .msg.info{display:block;background:#1c1d20;border:1px solid var(--gris-moyen);color:var(--argent)}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .tab{
+    padding:10px 16px;border-radius:999px;border:1px solid var(--gris-moyen);
+    background:transparent;color:var(--gris-clair);font-size:14px;font-weight:680;cursor:pointer;
+  }
+  .tab.active{background:linear-gradient(145deg,#ffffff,#c9cacf);color:#0a0a0b;border:none}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 4px}
+  .stat{
+    background:#101112;border:1px solid #26272b;border-radius:14px;
+    padding:16px 12px;text-align:center;
+  }
+  .stat .n{font-size:28px;font-weight:800;letter-spacing:-.5px}
+  .stat .l{font-size:12px;color:var(--gris-clair);margin-top:3px;font-weight:600}
+  .periods{display:flex;gap:8px;margin:14px 0}
+  .period{
+    padding:7px 13px;border-radius:999px;border:1px solid var(--gris-moyen);
+    background:transparent;color:var(--gris-clair);font-size:13px;font-weight:650;cursor:pointer;
+  }
+  .period.active{background:var(--blanc);color:#0a0a0b;border:none}
+  .chart{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:10px}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .bars{display:flex;align-items:flex-end;gap:3px;height:100%;width:100%;justify-content:center}
+  .bar{width:38%;max-width:20px;border-radius:5px 5px 2px 2px;min-height:2px}
+  .bar.v{background:linear-gradient(180deg,#ffffff,#9a9ba1)}
+  .bar.c{background:#4b4c52}
+  .bar-lab{font-size:10.5px;color:var(--gris-clair);font-weight:600}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--gris-clair);margin-top:10px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .linkbox{
+    display:flex;gap:8px;align-items:stretch;margin:8px 0 12px;
+  }
+  .linkbox input{flex:1;font-size:13.5px}
+  .linkbox .btn{flex:0 0 auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{ text-align:left;color:var(--gris-clair);font-size:12px;text-transform:uppercase;letter-spacing:.5px;padding:8px 6px;border-bottom:1px solid #2a2b2f}
+  td{padding:11px 6px;border-bottom:1px solid #202126;vertical-align:middle}
+  .pill{font-size:11.5px;font-weight:720;padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .pill.actif{background:#12351f;color:#4ade80}
+  .pill.en_attente{background:#33260a;color:#fbbf24}
+  .pill.desactive{background:#2a1214;color:#f87171}
+  .aff-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .country{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #202126;font-size:14.5px}
+  .country:last-child{border-bottom:none}
+  .country b{font-variant-numeric:tabular-nums}
+  .empty{color:var(--gris-clair);font-size:14px;padding:14px 0;text-align:center}
+  .setup{
+    border:1px dashed var(--orange);background:#241a05;color:#fcd34d;
+    border-radius:var(--radius);padding:16px 18px;font-size:14px;line-height:1.6;margin-bottom:16px;
+  }
+  .grid2{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:820px){
+    .grid2{grid-template-columns:1fr 1fr}
+    .wrap{padding:28px 24px 80px}
+    .stat .n{font-size:34px}
+  }
+  .scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div>
+        <h1>Espace affiliés</h1>
+        <p>Educ Market — Pack bureautique</p>
+      </div>
+    </div>
+    <span id="roleBadge" class="badge hidden"></span>
+  </header>
+
+  <div id="setupBanner" class="setup hidden">
+    ⚙️ <b>Configuration en attente.</b> Cet espace n'est pas encore branché à la base de données :
+    remplis <b>SUPABASE_URL</b> et <b>SUPABASE_ANON_KEY</b> dans le bloc CONFIG en haut du script
+    de cette page (voir ADMIN-README.md). Les écrans ci-dessous sont prêts.
+  </div>
+
+  <!-- ============ CONNEXION ============ -->
+  <section id="view-login" class="card hidden">
+    <h2>Connexion</h2>
+    <p class="sub">Connecte-toi pour voir ton lien de page de vente et tes statistiques.</p>
+    <label for="loginEmail">Gmail</label>
+    <input id="loginEmail" type="email" autocomplete="email" placeholder="ton-email@gmail.com">
+    <label for="loginPwd">Code secret</label>
+    <div class="pwd">
+      <input id="loginPwd" type="password" autocomplete="current-password" placeholder="Ton code secret">
+      <button type="button" class="eye" data-eye="loginPwd" aria-label="Afficher le code">👁️</button>
+    </div>
+    <div style="height:18px"></div>
+    <button id="btnLogin" class="btn btn-metal">Se connecter</button>
+    <div id="loginMsg" class="msg"></div>
+    <p class="center" style="margin-top:18px;font-size:14px;color:var(--gris-clair)">
+      Pas encore de compte ? <span class="link" id="goRegister">Créer mon compte affilié</span><br>
+      <span class="link" id="goForgot" style="display:inline-block;margin-top:10px">Code secret oublié ?</span>
+    </p>
+  </section>
+
+  <!-- ============ INSCRIPTION ============ -->
+  <section id="view-register" class="card hidden">
+    <h2>Créer mon compte affilié</h2>
+    <p class="sub">Remplis tes informations. Tu recevras un email de confirmation sur ton Gmail,
+    puis l'administrateur validera ton compte et ton lien de page de vente deviendra actif.</p>
+    <label for="regPrenom">Prénom</label>
+    <input id="regPrenom" type="text" autocomplete="given-name" placeholder="Ton prénom">
+    <label for="regNom">Nom</label>
+    <input id="regNom" type="text" autocomplete="family-name" placeholder="Ton nom">
+    <label for="regEmail">Gmail</label>
+    <input id="regEmail" type="email" autocomplete="email" placeholder="ton-email@gmail.com">
+    <label for="regWhatsapp">Numéro WhatsApp (avec indicatif pays)</label>
+    <input id="regWhatsapp" type="tel" autocomplete="tel" placeholder="Ex. 2290167147258">
+    <label for="regFicsell">Ton lien d'affiliation Ficsell</label>
+    <input id="regFicsell" type="url" placeholder="https://educ-market.myficsell.com/...">
+    <label for="regPwd">Code secret</label>
+    <div class="pwd">
+      <input id="regPwd" type="password" autocomplete="new-password" placeholder="6 caractères minimum">
+      <button type="button" class="eye" data-eye="regPwd" aria-label="Afficher le code">👁️</button>
+    </div>
+    <label for="regPwd2">Confirme ton code secret</label>
+    <div class="pwd">
+      <input id="regPwd2" type="password" autocomplete="new-password" placeholder="Le même code, encore une fois">
+      <button type="button" class="eye" data-eye="regPwd2" aria-label="Afficher le code">👁️</button>
+    </div>
+    <div style="height:18px"></div>
+    <button id="btnRegister" class="btn btn-metal">Créer mon compte</button>
+    <div id="regMsg" class="msg"></div>
+    <p class="center" style="margin-top:18px;font-size:14px;color:var(--gris-clair)">
+      Déjà un compte ? <span class="link" id="goLogin">Se connecter</span>
+    </p>
+  </section>
+
+  <!-- ============ CODE OUBLIÉ ============ -->
+  <section id="view-forgot" class="card hidden">
+    <h2>Code secret oublié</h2>
+    <p class="sub">Entre ton Gmail : tu recevras un lien pour choisir un nouveau code secret.</p>
+    <label for="forgotEmail">Gmail</label>
+    <input id="forgotEmail" type="email" autocomplete="email" placeholder="ton-email@gmail.com">
+    <div style="height:18px"></div>
+    <button id="btnForgot" class="btn btn-metal">Recevoir le lien</button>
+    <div id="forgotMsg" class="msg"></div>
+    <p class="center" style="margin-top:18px;font-size:14px;color:var(--gris-clair)">
+      <span class="link" id="backLogin">Retour à la connexion</span>
+    </p>
+  </section>
+
+  <!-- ============ NOUVEAU CODE (après lien email) ============ -->
+  <section id="view-reset" class="card hidden">
+    <h2>Nouveau code secret</h2>
+    <p class="sub">Choisis ton nouveau code secret.</p>
+    <label for="resetPwd">Nouveau code secret</label>
+    <div class="pwd">
+      <input id="resetPwd" type="password" autocomplete="new-password" placeholder="6 caractères minimum">
+      <button type="button" class="eye" data-eye="resetPwd" aria-label="Afficher le code">👁️</button>
+    </div>
+    <label for="resetPwd2">Confirme le nouveau code</label>
+    <div class="pwd">
+      <input id="resetPwd2" type="password" autocomplete="new-password" placeholder="Le même code, encore une fois">
+      <button type="button" class="eye" data-eye="resetPwd2" aria-label="Afficher le code">👁️</button>
+    </div>
+    <div style="height:18px"></div>
+    <button id="btnReset" class="btn btn-metal">Enregistrer le nouveau code</button>
+    <div id="resetMsg" class="msg"></div>
+  </section>
+
+  <!-- ============ APPLICATION (connecté) ============ -->
+  <div id="view-app" class="hidden">
+    <nav class="tabs">
+      <button class="tab active" data-tab="dashboard">Mon tableau de bord</button>
+      <button class="tab hidden" data-tab="principal" id="tabPrincipal">Affiliés (principal)</button>
+      <button class="tab" data-tab="settings">Paramètres</button>
+    </nav>
+
+    <!-- Tableau de bord -->
+    <div id="tab-dashboard">
+      <section class="card">
+        <h2 id="helloTitle">Bonjour</h2>
+        <p class="sub" id="statusLine"></p>
+        <label style="margin-top:4px">Ton lien de page de vente</label>
+        <div class="linkbox">
+          <input id="myLink" type="text" readonly>
+          <button id="btnCopy" class="btn btn-ghost btn-small">Copier</button>
+        </div>
+        <div class="row">
+          <a id="btnShareWa" class="btn btn-ghost" target="_blank" rel="noopener">Partager sur WhatsApp</a>
+          <a id="btnPreview" class="btn btn-ghost" target="_blank" rel="noopener">Voir ma page</a>
+        </div>
+        <div id="dashMsg" class="msg"></div>
+      </section>
+
+      <section class="card">
+        <h2>Mes statistiques</h2>
+        <div class="periods">
+          <button class="period" data-days="1">Aujourd'hui</button>
+          <button class="period active" data-days="7">7 jours</button>
+          <button class="period" data-days="30">30 jours</button>
+          <button class="period" data-days="0">Tout</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="n" id="stVisites">–</div><div class="l">Visites</div></div>
+          <div class="stat"><div class="n" id="stClics">–</div><div class="l">Clics achat</div></div>
+          <div class="stat"><div class="n" id="stWa">–</div><div class="l">Clics WhatsApp</div></div>
+        </div>
+        <div class="chart" id="chart"></div>
+        <div class="legend">
+          <span><i style="background:#e8e8ea"></i>Visites</span>
+          <span><i style="background:#4b4c52"></i>Clics achat</span>
+        </div>
+        <p class="sub" style="margin:14px 0 0">
+          Les ventes et commissions sont gérées par Ficsell (commission affilié : 50 %).
+          Ici, tu suis les visites et les clics de ton lien.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Pays des visiteurs</h2>
+        <div id="countries"><div class="empty">Chargement…</div></div>
+      </section>
+    </div>
+
+    <!-- Vue principal -->
+    <div id="tab-principal" class="hidden">
+      <section class="card">
+        <h2>Tous les affiliés</h2>
+        <p class="sub">Valide les inscriptions, active ou désactive un affilié, et suis les
+        visites et clics de chacun (30 derniers jours). Classement par clics achat.</p>
+        <div class="stats" style="margin-bottom:14px">
+          <div class="stat"><div class="n" id="pAffilies">–</div><div class="l">Affiliés</div></div>
+          <div class="stat"><div class="n" id="pVisites">–</div><div class="l">Visites (30 j)</div></div>
+          <div class="stat"><div class="n" id="pClics">–</div><div class="l">Clics achat (30 j)</div></div>
+        </div>
+        <div class="scroll-x">
+          <table>
+            <thead>
+              <tr><th>Affilié</th><th>Statut</th><th>Visites</th><th>Clics</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="affRows"><tr><td colspan="5" class="empty">Chargement…</td></tr></tbody>
+          </table>
+        </div>
+        <div id="principalMsg" class="msg"></div>
+      </section>
+    </div>
+
+    <!-- Paramètres -->
+    <div id="tab-settings" class="hidden">
+      <section class="card">
+        <h2>Mes informations</h2>
+        <label for="setPrenom">Prénom</label>
+        <input id="setPrenom" type="text">
+        <label for="setNom">Nom</label>
+        <input id="setNom" type="text">
+        <label for="setWhatsapp">Numéro WhatsApp (avec indicatif pays)</label>
+        <input id="setWhatsapp" type="tel">
+        <label for="setFicsell">Mon lien d'affiliation Ficsell</label>
+        <input id="setFicsell" type="url">
+        <div style="height:18px"></div>
+        <button id="btnSaveInfos" class="btn btn-metal">Enregistrer</button>
+        <div id="infosMsg" class="msg"></div>
+      </section>
+
+      <section class="card">
+        <h2>Changer mon code secret</h2>
+        <label for="setPwd">Nouveau code secret</label>
+        <div class="pwd">
+          <input id="setPwd" type="password" autocomplete="new-password" placeholder="6 caractères minimum">
+          <button type="button" class="eye" data-eye="setPwd" aria-label="Afficher le code">👁️</button>
+        </div>
+        <label for="setPwd2">Confirme le nouveau code</label>
+        <div class="pwd">
+          <input id="setPwd2" type="password" autocomplete="new-password" placeholder="Le même code, encore une fois">
+          <button type="button" class="eye" data-eye="setPwd2" aria-label="Afficher le code">👁️</button>
+        </div>
+        <div style="height:18px"></div>
+        <button id="btnSavePwd" class="btn btn-metal">Changer le code</button>
+        <div id="pwdMsg" class="msg"></div>
+      </section>
+
+      <section class="card">
+        <h2>Session</h2>
+        <p class="sub" id="sessionLine"></p>
+        <button id="btnLogout" class="btn btn-danger" style="width:100%">Se déconnecter</button>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+/* ================= CONFIG — à remplir ================= */
+const CONFIG = {
+  SUPABASE_URL: 'https://ztcvtmfopdguytsswprf.supabase.co', // ex. https://abcd1234.supabase.co
+  SUPABASE_ANON_KEY: 'sb_publishable_Dt2AuG18l3b4bxPtloI73Q_UHRRy6r8',     // clé "anon public" (publique, sans danger)
+  TUNNEL_URL: 'https://educmarket113-design.github.io/pack-bureautique-educ/',
+  ADMIN_URL: 'https://educmarket113-design.github.io/pack-bureautique-educ/admin.html'
+};
+/* ======================================================= */
+
+const configured =
+  !CONFIG.SUPABASE_URL.includes('VOTRE-PROJET') &&
+  !CONFIG.SUPABASE_ANON_KEY.includes('VOTRE_CLE');
+const sb = configured ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY) : null;
+
+const $ = (id) => document.getElementById(id);
+let me = null;        // profil
+let myAffiliate = null;
+let myEvents = [];
+let periodDays = 7;
+
+function show(view) {
+  ['view-login','view-register','view-forgot','view-reset','view-app']
+    .forEach((v) => $(v).classList.toggle('hidden', v !== view));
+  window.scrollTo({ top: 0 });
+}
+function msg(id, text, kind) {
+  const el = $(id);
+  el.textContent = text;
+  el.className = 'msg ' + (kind || 'info');
+}
+function clearMsg(id) { $(id).className = 'msg'; $(id).textContent = ''; }
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) =>
+    ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+/* Œil afficher / masquer le code */
+document.querySelectorAll('[data-eye]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const input = $(btn.dataset.eye);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.textContent = input.type === 'password' ? '👁️' : '🙈';
+    input.focus();
+  });
+});
+
+/* Navigation entre écrans publics */
+$('goRegister').onclick = () => show('view-register');
+$('goLogin').onclick = () => show('view-login');
+$('goForgot').onclick = () => show('view-forgot');
+$('backLogin').onclick = () => show('view-login');
+
+/* Onglets */
+document.querySelectorAll('.tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === tab));
+    ['dashboard','principal','settings'].forEach((name) =>
+      $('tab-' + name).classList.toggle('hidden', name !== tab.dataset.tab));
+    if (tab.dataset.tab === 'principal') loadPrincipal();
+  });
+});
+
+/* Périodes de statistiques */
+document.querySelectorAll('.period').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.period').forEach((b) => b.classList.toggle('active', b === btn));
+    periodDays = Number(btn.dataset.days);
+    renderStats();
+  });
+});
+
+function slugify(text) {
+  return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'affilie';
+}
+function randomSuffix() { return Math.random().toString(36).slice(2, 6); }
+
+async function ensureProfileAndAffiliate(user, pending) {
+  let { data: profile } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (!profile) {
+    const row = {
+      id: user.id,
+      email: user.email,
+      nom: pending?.nom || '',
+      prenom: pending?.prenom || '',
+      whatsapp: pending?.whatsapp || ''
+    };
+    const { data, error } = await sb.from('profiles').insert(row).select().single();
+    if (error) throw error;
+    profile = data;
+  }
+  let { data: affiliate } = await sb.from('affiliates').select('*').eq('user_id', user.id).maybeSingle();
+  if (!affiliate) {
+    const base = slugify(((pending?.prenom || profile.prenom) + '-' + (pending?.nom || profile.nom)).trim());
+    for (let attempt = 0; attempt < 5 && !affiliate; attempt++) {
+      const slug = attempt === 0 ? base : base + '-' + randomSuffix();
+      const { data, error } = await sb.from('affiliates').insert({
+        user_id: user.id,
+        slug,
+        ficsell_url: pending?.ficsell_url || '',
+        whatsapp: pending?.whatsapp || profile.whatsapp || ''
+      }).select().single();
+      if (!error) affiliate = data;
+      else if (error.code !== '23505') throw error; // 23505 = slug déjà pris, on réessaie
+    }
+  }
+  return { profile, affiliate };
+}
+
+/* ---------- Inscription ---------- */
+$('btnRegister').onclick = async () => {
+  clearMsg('regMsg');
+  if (!configured) return msg('regMsg', 'La base de données n\'est pas encore branchée (voir le bandeau en haut).', 'err');
+  const prenom = $('regPrenom').value.trim();
+  const nom = $('regNom').value.trim();
+  const email = $('regEmail').value.trim();
+  const whatsapp = $('regWhatsapp').value.replace(/\D/g, '');
+  const ficsell = $('regFicsell').value.trim();
+  const pwd = $('regPwd').value;
+  const pwd2 = $('regPwd2').value;
+  if (!prenom || !nom) return msg('regMsg', 'Entre ton prénom et ton nom.', 'err');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg('regMsg', 'Entre un Gmail valide.', 'err');
+  if (whatsapp.length < 8) return msg('regMsg', 'Entre ton numéro WhatsApp avec l\'indicatif pays (ex. 2290167147258).', 'err');
+  if (ficsell && !/^https:\/\//.test(ficsell)) return msg('regMsg', 'Ton lien Ficsell doit commencer par https://', 'err');
+  if (pwd.length < 6) return msg('regMsg', 'Ton code secret doit faire au moins 6 caractères.', 'err');
+  if (pwd !== pwd2) return msg('regMsg', 'Les deux codes secrets ne sont pas identiques.', 'err');
+
+  $('btnRegister').disabled = true;
+  const pending = { prenom, nom, whatsapp, ficsell_url: ficsell };
+  localStorage.setItem('em-pending-affiliate', JSON.stringify(pending));
+  const { data, error } = await sb.auth.signUp({
+    email, password: pwd,
+    options: { emailRedirectTo: CONFIG.ADMIN_URL }
+  });
+  $('btnRegister').disabled = false;
+  if (error) return msg('regMsg', 'Erreur : ' + error.message, 'err');
+  if (data.session && data.user) {
+    try {
+      const r = await ensureProfileAndAffiliate(data.user, pending);
+      localStorage.removeItem('em-pending-affiliate');
+      return enterApp(r.profile, r.affiliate);
+    } catch (e) {
+      return msg('regMsg', 'Compte créé, mais erreur de profil : ' + e.message, 'err');
+    }
+  }
+  msg('regMsg', '✅ Compte créé ! Ouvre ton Gmail et clique le lien de confirmation, puis reviens te connecter ici.', 'ok');
+};
+
+/* ---------- Connexion ---------- */
+$('btnLogin').onclick = async () => {
+  clearMsg('loginMsg');
+  if (!configured) return msg('loginMsg', 'La base de données n\'est pas encore branchée (voir le bandeau en haut).', 'err');
+  const email = $('loginEmail').value.trim();
+  const pwd = $('loginPwd').value;
+  if (!email || !pwd) return msg('loginMsg', 'Entre ton Gmail et ton code secret.', 'err');
+  $('btnLogin').disabled = true;
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: pwd });
+  $('btnLogin').disabled = false;
+  if (error) {
+    return msg('loginMsg',
+      /confirm/i.test(error.message)
+        ? 'Ton email n\'est pas encore confirmé : ouvre ton Gmail et clique le lien reçu.'
+        : 'Gmail ou code secret incorrect.', 'err');
+  }
+  await loadSession(data.user);
+};
+
+/* ---------- Code oublié / nouveau code ---------- */
+$('btnForgot').onclick = async () => {
+  clearMsg('forgotMsg');
+  if (!configured) return msg('forgotMsg', 'La base de données n\'est pas encore branchée.', 'err');
+  const email = $('forgotEmail').value.trim();
+  if (!email) return msg('forgotMsg', 'Entre ton Gmail.', 'err');
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: CONFIG.ADMIN_URL });
+  if (error) return msg('forgotMsg', 'Erreur : ' + error.message, 'err');
+  msg('forgotMsg', '✅ Lien envoyé sur ton Gmail. Clique-le pour choisir un nouveau code secret.', 'ok');
+};
+
+$('btnReset').onclick = async () => {
+  clearMsg('resetMsg');
+  const pwd = $('resetPwd').value;
+  if (pwd.length < 6) return msg('resetMsg', 'Ton code secret doit faire au moins 6 caractères.', 'err');
+  if (pwd !== $('resetPwd2').value) return msg('resetMsg', 'Les deux codes ne sont pas identiques.', 'err');
+  const { error } = await sb.auth.updateUser({ password: pwd });
+  if (error) return msg('resetMsg', 'Erreur : ' + error.message, 'err');
+  msg('resetMsg', '✅ Code secret changé. Tu peux te connecter.', 'ok');
+  setTimeout(() => show('view-login'), 1200);
+};
+
+/* ---------- Entrée dans l'application ---------- */
+async function loadSession(user) {
+  let pending = null;
+  try { pending = JSON.parse(localStorage.getItem('em-pending-affiliate') || 'null'); } catch (e) {}
+  try {
+    const r = await ensureProfileAndAffiliate(user, pending);
+    localStorage.removeItem('em-pending-affiliate');
+    enterApp(r.profile, r.affiliate);
+  } catch (e) {
+    msg('loginMsg', 'Erreur de chargement du profil : ' + e.message, 'err');
+    show('view-login');
+  }
+}
+
+function enterApp(profile, affiliate) {
+  me = profile;
+  myAffiliate = affiliate;
+  const isPrincipal = profile.role === 'principal';
+  const badge = $('roleBadge');
+  badge.textContent = isPrincipal ? '👑 Administrateur principal' : 'Affilié';
+  badge.classList.toggle('principal', isPrincipal);
+  badge.classList.remove('hidden');
+  $('tabPrincipal').classList.toggle('hidden', !isPrincipal);
+
+  $('helloTitle').textContent = 'Bonjour ' + (profile.prenom || '') + ' 👋';
+  const statusText = {
+    actif: '✅ Ton compte est actif. Partage ton lien : chaque vente te rapporte 50 % de commission via Ficsell.',
+    en_attente: '⏳ Ton compte est en attente de validation par l\'administrateur. Ton lien fonctionnera dès l\'activation.',
+    desactive: '⛔ Ton compte est désactivé. Contacte l\'administrateur.'
+  };
+  $('statusLine').textContent = statusText[affiliate.status] || '';
+
+  const link = CONFIG.TUNNEL_URL + '?ref=' + encodeURIComponent(affiliate.slug);
+  $('myLink').value = link;
+  $('btnPreview').href = link;
+  $('btnShareWa').href = 'https://wa.me/?text=' + encodeURIComponent(
+    '🎓 Formation Bureautique Complète + Bonus exclusifs : Word, Excel, PowerPoint, ' +
+    '3 000 raccourcis, 300 templates, 100 prompts IA. Offre −85 % : 7 803 FCFA au lieu de 51 000 FCFA. ' +
+    'Découvre le pack ici : ' + link);
+
+  $('setPrenom').value = profile.prenom || '';
+  $('setNom').value = profile.nom || '';
+  $('setWhatsapp').value = affiliate.whatsapp || profile.whatsapp || '';
+  $('setFicsell').value = affiliate.ficsell_url || '';
+  $('sessionLine').textContent = 'Connecté avec ' + profile.email;
+
+  show('view-app');
+  loadMyEvents();
+}
+
+$('btnCopy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('myLink').value);
+    msg('dashMsg', '✅ Lien copié ! Colle-le où tu veux (WhatsApp, TikTok, Facebook…).', 'ok');
+  } catch (e) {
+    $('myLink').select();
+    document.execCommand('copy');
+    msg('dashMsg', '✅ Lien copié !', 'ok');
+  }
+};
+
+/* ---------- Statistiques personnelles ---------- */
+async function loadMyEvents() {
+  const since = new Date(Date.now() - 90 * 24 * 3600 * 1000).toISOString();
+  const { data, error } = await sb.from('events')
+    .select('type,country,created_at')
+    .eq('affiliate_slug', myAffiliate.slug)
+    .gte('created_at', since)
+    .order('created_at', { ascending: true })
+    .limit(10000);
+  myEvents = error ? [] : (data || []);
+  renderStats();
+}
+
+function renderStats() {
+  const now = Date.now();
+  const from = periodDays === 0 ? 0 : now - periodDays * 24 * 3600 * 1000;
+  const evs = myEvents.filter((e) => new Date(e.created_at).getTime() >= from);
+  const count = (t) => evs.filter((e) => e.type === t).length;
+  $('stVisites').textContent = count('visite');
+  $('stClics').textContent = count('clic_achat');
+  $('stWa').textContent = count('clic_whatsapp');
+
+  /* Graphique : 7 derniers jours */
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
+    days.push(d);
+  }
+  const perDay = days.map((d) => {
+    const next = d.getTime() + 24 * 3600 * 1000;
+    const inDay = myEvents.filter((e) => {
+      const t = new Date(e.created_at).getTime();
+      return t >= d.getTime() && t < next;
+    });
+    return {
+      label: d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', ''),
+      visites: inDay.filter((e) => e.type === 'visite').length,
+      clics: inDay.filter((e) => e.type === 'clic_achat').length
+    };
+  });
+  const max = Math.max(1, ...perDay.map((d) => Math.max(d.visites, d.clics)));
+  $('chart').innerHTML = perDay.map((d) =>
+    '<div class="bar-col"><div class="bars">' +
+    '<div class="bar v" style="height:' + Math.round(d.visites / max * 100) + '%" title="Visites : ' + d.visites + '"></div>' +
+    '<div class="bar c" style="height:' + Math.round(d.clics / max * 100) + '%" title="Clics achat : ' + d.clics + '"></div>' +
+    '</div><div class="bar-lab">' + esc(d.label) + '</div></div>'
+  ).join('');
+
+  /* Pays */
+  const byCountry = {};
+  evs.filter((e) => e.type === 'visite').forEach((e) => {
+    const c = e.country || 'Inconnu';
+    byCountry[c] = (byCountry[c] || 0) + 1;
+  });
+  const rows = Object.entries(byCountry).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  $('countries').innerHTML = rows.length
+    ? rows.map(([c, n]) => '<div class="country"><span>🌍 ' + esc(c) + '</span><b>' + n + '</b></div>').join('')
+    : '<div class="empty">Pas encore de visites sur cette période. Partage ton lien !</div>';
+}
+
+/* ---------- Vue administrateur principal ---------- */
+async function loadPrincipal() {
+  const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+  const [{ data: affiliates }, { data: profiles }, { data: events }] = await Promise.all([
+    sb.from('affiliates').select('*').order('created_at', { ascending: true }),
+    sb.from('profiles').select('id,email,nom,prenom,role'),
+    sb.from('events').select('affiliate_slug,type')
+      .gte('created_at', since).limit(20000)
+  ]);
+  const profById = {};
+  (profiles || []).forEach((p) => { profById[p.id] = p; });
+  const stats = {};
+  (events || []).forEach((e) => {
+    stats[e.affiliate_slug] = stats[e.affiliate_slug] || { visite: 0, clic_achat: 0 };
+    if (stats[e.affiliate_slug][e.type] !== undefined) stats[e.affiliate_slug][e.type]++;
+  });
+
+  const list = (affiliates || []).map((a) => ({
+    ...a,
+    profile: profById[a.user_id] || {},
+    visites: stats[a.slug]?.visite || 0,
+    clics: stats[a.slug]?.clic_achat || 0
+  })).sort((a, b) => b.clics - a.clics || b.visites - a.visites);
+
+  $('pAffilies').textContent = list.length;
+  $('pVisites').textContent = list.reduce((s, a) => s + a.visites, 0);
+  $('pClics').textContent = list.reduce((s, a) => s + a.clics, 0);
+
+  const statusLabel = { actif: 'Actif', en_attente: 'En attente', desactive: 'Désactivé' };
+  $('affRows').innerHTML = list.length ? list.map((a) => {
+    const name = esc(((a.profile.prenom || '') + ' ' + (a.profile.nom || '')).trim() || a.slug);
+    const crown = a.profile.role === 'principal' ? ' 👑' : '';
+    let actions = '';
+    if (a.status === 'en_attente') {
+      actions = '<button class="btn btn-vert btn-small" data-act="actif" data-id="' + a.id + '">Valider</button>' +
+                '<button class="btn btn-danger btn-small" data-act="desactive" data-id="' + a.id + '">Refuser</button>';
+    } else if (a.status === 'actif' && a.profile.role !== 'principal') {
+      actions = '<button class="btn btn-danger btn-small" data-act="desactive" data-id="' + a.id + '">Désactiver</button>';
+    } else if (a.status === 'desactive') {
+      actions = '<button class="btn btn-vert btn-small" data-act="actif" data-id="' + a.id + '">Réactiver</button>';
+    }
+    return '<tr><td><b>' + name + crown + '</b><br><span style="color:var(--gris-clair);font-size:12.5px">' +
+      esc(a.profile.email || '') + '<br>?ref=' + esc(a.slug) + '</span></td>' +
+      '<td><span class="pill ' + a.status + '">' + statusLabel[a.status] + '</span></td>' +
+      '<td>' + a.visites + '</td><td>' + a.clics + '</td>' +
+      '<td><div class="aff-actions">' + actions + '</div></td></tr>';
+  }).join('') : '<tr><td colspan="5" class="empty">Aucun affilié pour le moment.</td></tr>';
+
+  document.querySelectorAll('#affRows [data-act]').forEach((btn) => {
+    btn.onclick = async () => {
+      btn.disabled = true;
+      const { error } = await sb.from('affiliates')
+        .update({ status: btn.dataset.act }).eq('id', btn.dataset.id);
+      if (error) {
+        msg('principalMsg', 'Erreur : ' + error.message, 'err');
+        btn.disabled = false;
+      } else {
+        msg('principalMsg', '✅ Statut mis à jour.', 'ok');
+        loadPrincipal();
+      }
+    };
+  });
+}
+
+/* ---------- Paramètres ---------- */
+$('btnSaveInfos').onclick = async () => {
+  clearMsg('infosMsg');
+  const prenom = $('setPrenom').value.trim();
+  const nom = $('setNom').value.trim();
+  const whatsapp = $('setWhatsapp').value.replace(/\D/g, '');
+  const ficsell = $('setFicsell').value.trim();
+  if (whatsapp.length < 8) return msg('infosMsg', 'Numéro WhatsApp invalide (indicatif pays requis).', 'err');
+  if (ficsell && !/^https:\/\//.test(ficsell)) return msg('infosMsg', 'Ton lien Ficsell doit commencer par https://', 'err');
+  const r1 = await sb.from('profiles').update({ prenom, nom, whatsapp }).eq('id', me.id);
+  const r2 = await sb.from('affiliates').update({ whatsapp, ficsell_url: ficsell }).eq('id', myAffiliate.id);
+  if (r1.error || r2.error) return msg('infosMsg', 'Erreur : ' + (r1.error || r2.error).message, 'err');
+  me = { ...me, prenom, nom, whatsapp };
+  myAffiliate = { ...myAffiliate, whatsapp, ficsell_url: ficsell };
+  msg('infosMsg', '✅ Informations enregistrées.', 'ok');
+};
+
+$('btnSavePwd').onclick = async () => {
+  clearMsg('pwdMsg');
+  const pwd = $('setPwd').value;
+  if (pwd.length < 6) return msg('pwdMsg', 'Ton code secret doit faire au moins 6 caractères.', 'err');
+  if (pwd !== $('setPwd2').value) return msg('pwdMsg', 'Les deux codes ne sont pas identiques.', 'err');
+  const { error } = await sb.auth.updateUser({ password: pwd });
+  if (error) return msg('pwdMsg', 'Erreur : ' + error.message, 'err');
+  $('setPwd').value = ''; $('setPwd2').value = '';
+  msg('pwdMsg', '✅ Code secret changé.', 'ok');
+};
+
+$('btnLogout').onclick = async () => {
+  await sb.auth.signOut();
+  me = null; myAffiliate = null;
+  $('roleBadge').classList.add('hidden');
+  show('view-login');
+};
+
+/* ---------- Démarrage ---------- */
+(async function init() {
+  if (!configured) {
+    $('setupBanner').classList.remove('hidden');
+    show('view-login');
+    return;
+  }
+  const { data: { session } } = await sb.auth.getSession();
+  sb.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY') show('view-reset');
+  });
+  if (session?.user) {
+    if (window.location.hash.includes('type=recovery')) show('view-reset');
+    else await loadSession(session.user);
+  } else {
+    show('view-login');
+  }
+})();
+</script>
+</body>
+</html>
