@@ -453,11 +453,15 @@ document.querySelectorAll('.period').forEach((btn) => {
   });
 });
 
-function slugify(text) {
-  return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'affilie';
+/* Code neutre du lien de vente : aucun prénom, nom ou email dans le lien
+   partagé aux clients (ex. ?ref=a7k3x9p2). Alphabet sans caractères
+   ambigus (pas de i, l, o, 0, 1). */
+function neutralSlug() {
+  const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
 }
-function randomSuffix() { return Math.random().toString(36).slice(2, 6); }
 
 async function ensureProfileAndAffiliate(user, pending) {
   let { data: profile } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
@@ -475,9 +479,8 @@ async function ensureProfileAndAffiliate(user, pending) {
   }
   let { data: affiliate } = await sb.from('affiliates').select('*').eq('user_id', user.id).maybeSingle();
   if (!affiliate) {
-    const base = slugify(((pending?.prenom || profile.prenom) + '-' + (pending?.nom || profile.nom)).trim());
-    for (let attempt = 0; attempt < 5 && !affiliate; attempt++) {
-      const slug = attempt === 0 ? base : base + '-' + randomSuffix();
+    for (let attempt = 0; attempt < 10 && !affiliate; attempt++) {
+      const slug = neutralSlug();
       const row = {
         user_id: user.id,
         slug,
@@ -749,11 +752,11 @@ async function loadPrincipal() {
   $('affRows').innerHTML = list.length ? list.map((a) => {
     const name = esc(((a.profile.prenom || '') + ' ' + (a.profile.nom || '')).trim() || a.slug);
     const crown = a.profile.role === 'principal' ? ' 👑' : '';
-    let actions = '';
+    let actions = '<button class="btn btn-ghost btn-small" data-regen="' + a.id + '">Lien neutre</button>';
     if (a.status === 'actif' && a.profile.role !== 'principal') {
-      actions = '<button class="btn btn-danger btn-small" data-act="desactive" data-id="' + a.id + '">Désactiver</button>';
+      actions += '<button class="btn btn-danger btn-small" data-act="desactive" data-id="' + a.id + '">Désactiver</button>';
     } else if (a.status !== 'actif') {
-      actions = '<button class="btn btn-vert btn-small" data-act="actif" data-id="' + a.id + '">' +
+      actions += '<button class="btn btn-vert btn-small" data-act="actif" data-id="' + a.id + '">' +
         (a.status === 'desactive' ? 'Réactiver' : 'Activer') + '</button>';
     }
     return '<tr><td><b>' + name + crown + '</b><br><span style="color:var(--gris-clair);font-size:12.5px">' +
@@ -774,6 +777,37 @@ async function loadPrincipal() {
       } else {
         msg('principalMsg', '✅ Statut mis à jour.', 'ok');
         loadPrincipal();
+      }
+    };
+  });
+
+  /* Remplacer le lien d'un affilié par un code neutre (sans son nom).
+     Réservé au principal par le trigger protect_affiliate_status. */
+  document.querySelectorAll('#affRows [data-regen]').forEach((btn) => {
+    btn.onclick = async () => {
+      if (!confirm('Générer un nouveau lien neutre (sans nom) ?\n\nL\'ancien lien ne fonctionnera plus et les statistiques repartiront de zéro pour ce nouveau lien. La personne devra recopier son nouveau lien depuis son tableau de bord.')) return;
+      btn.disabled = true;
+      let done = false;
+      for (let attempt = 0; attempt < 10 && !done; attempt++) {
+        const { error } = await sb.from('affiliates')
+          .update({ slug: neutralSlug() }).eq('id', btn.dataset.regen);
+        if (!error) done = true;
+        else if (error.code !== '23505') { // 23505 = code déjà pris, on réessaie
+          msg('principalMsg', 'Erreur : ' + error.message, 'err');
+          btn.disabled = false;
+          return;
+        }
+      }
+      if (done) {
+        msg('principalMsg', '✅ Nouveau lien neutre généré. Pense à recopier le lien depuis le tableau de bord.', 'ok');
+        if (myAffiliate && btn.dataset.regen === myAffiliate.id) {
+          const { data } = await sb.from('affiliates').select('*').eq('id', myAffiliate.id).maybeSingle();
+          if (data) enterApp(me, data);
+        }
+        loadPrincipal();
+      } else {
+        msg('principalMsg', 'Erreur : impossible de générer un code libre, réessaie.', 'err');
+        btn.disabled = false;
       }
     };
   });
