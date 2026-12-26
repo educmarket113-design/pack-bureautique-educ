@@ -164,10 +164,56 @@ img{height:auto}
 .templates-visuel img{width:170px}
 .final .logos-row img{width:clamp(96px,9vw,128px)}
 }
+
+/* Compte à rebours offre : barre fixe en haut, visible tout le défilement */
+:root{--countdown-h:72px}
+body{padding-top:var(--countdown-h)}
+.countdown-bar{position:fixed;top:0;left:0;right:0;height:var(--countdown-h);z-index:170;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 12px;background:linear-gradient(180deg,#ffffff,#d9dce2);color:#0a0a0b;border-bottom:1px solid rgba(0,0,0,.28);box-shadow:0 10px 28px rgba(0,0,0,.45);font-family:'Archivo',system-ui,sans-serif;pointer-events:none}
+.countdown-label{order:2;font-size:12.5px;text-align:center;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.countdown-label strong{font-weight:900}
+.countdown-units{order:1;display:flex;align-items:center;gap:4px}
+.countdown-unit{min-width:44px;padding:4px 6px 3px;border-radius:8px;background:#0a0a0b;color:#fff;text-align:center;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.countdown-unit b{display:block;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
+.countdown-unit small{display:block;margin-top:2px;font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c9ccd3}
+.countdown-sep{font-weight:900;color:#33353b;animation:cdBlink 1s steps(1) infinite}
+@keyframes cdBlink{0%,55%{opacity:1}56%,100%{opacity:.25}}
+.countdown-unit.cd-sec-unit{transition:transform .18s ease,background .18s ease}
+.countdown-unit.cd-sec-unit.cd-tick{transform:translateY(-2px) scale(1.07);background:#33353b}
+@media (prefers-reduced-motion:reduce){.countdown-sep{animation:none}.countdown-unit.cd-sec-unit{transition:none}}
+/* Badge entier dans l'écran : sceau non rogné, marge de sécurité, flottement réduit */
+.offer-badge{top:calc(var(--countdown-h) + 12px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px))}
+.offer-badge-in{overflow:hidden;border-radius:50%}.offer-badge .ob-seal{inset:4%;width:92%;height:92%}.offer-badge-in::after{display:none}
+@keyframes offerBadgeFloat{0%,100%{transform:translateY(0) rotate(-2deg) scale(1)}50%{transform:translateY(-2px) rotate(2deg) scale(1.02)}}
+/* Pancarte sous la barre de compte à rebours */
+.scroll-sign{top:var(--countdown-h)}
+@media (max-width:860px){
+  :root{--countdown-h:74px}
+  .countdown-bar{gap:3px;padding:5px 8px 6px}
+  .countdown-label{font-size:11.5px;letter-spacing:.02em;line-height:1.1}
+  .countdown-unit b{font-size:14px}
+  .countdown-unit{min-width:34px;padding:3px 4px 2px}
+  .countdown-unit b{font-size:15px}
+  .offer-badge{top:calc(var(--countdown-h) + 10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
+}
+@media (max-width:380px){
+  .countdown-label{font-size:10px}
+  .countdown-unit{min-width:31px}
+  .countdown-unit b{font-size:14px}
+  .offer-badge{top:calc(var(--countdown-h) + 10px + env(safe-area-inset-top,0px))}
+}
 </style>
 </head>
 <body>
 <div id="progress"></div>
+<div class="countdown-bar" id="countdownBar" role="timer" aria-label="L'offre à 5 000 FCFA se termine dans 2 jours">
+  <span class="countdown-units" aria-hidden="true">
+    <span class="countdown-unit"><b id="cdHours">48</b><small>heures</small></span><span class="countdown-sep">:</span>
+    <span class="countdown-unit"><b id="cdMinutes">00</b><small>minutes</small></span><span class="countdown-sep">:</span>
+    <span class="countdown-unit cd-sec-unit" id="cdSecUnit"><b id="cdSeconds">00</b><small>secondes</small></span>
+  </span>
+  <span class="countdown-label" id="cdLabel">L'offre à 5&nbsp;000 FCFA se termine dans 2 jours</span>
+</div>
+
 <div class="offer-badge" id="offerBadge" role="img" aria-label="Offre : moins 90 pour cent"><span class="offer-badge-in"><svg class="ob-seal" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="obMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#eef0f3"/><stop offset=".55" stop-color="#c2c6cf"/><stop offset=".78" stop-color="#f8f9fb"/><stop offset="1" stop-color="#9ba1ac"/></linearGradient></defs><polygon points="50.0,1.0 57.2,9.1 66.8,4.0 70.8,14.1 81.5,12.5 81.8,23.3 92.4,25.5 89.0,35.8 98.3,41.5 91.5,50.0 98.3,58.5 89.0,64.2 92.4,74.5 81.8,76.7 81.5,87.5 70.8,85.9 66.8,96.0 57.2,90.9 50.0,99.0 42.8,90.9 33.2,96.0 29.2,85.9 18.5,87.5 18.2,76.7 7.6,74.5 11.0,64.2 1.7,58.5 8.5,50.0 1.7,41.5 11.0,35.8 7.6,25.5 18.2,23.3 18.5,12.5 29.3,14.1 33.2,4.0 42.8,9.1" fill="url(#obMetal)" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="50" cy="50" r="35" fill="none" stroke="rgba(10,10,12,.38)" stroke-width="1.4" stroke-dasharray="3.5 4"/></svg><span class="ob-text"><span class="ob-label">Offre</span><span class="ob-value">−90&nbsp;%</span></span></span></div>
 <!-- ============ ACCUEIL : PC + LOGOS 3D ============ -->
 <header class="hero-scene" data-scene="hero">
@@ -1070,12 +1116,13 @@ img{height:auto}
       var cx = window.innerWidth / 2, left = cx - 76, right = cx + 76;
       for (var i = 0; i < topGuardEls.length; i++) {
         var r = topGuardEls[i].getBoundingClientRect();
-        if (r.bottom > 0 && r.top < 54 && r.right > left && r.left < right) return true;
+        if (r.bottom > 48 && r.top < 102 && r.right > left && r.left < right) return true;
       }
       return false;
     }
     function showSign(){
-      if (signShown || !canScrollDown() || topStripBlocked()) return;
+      var yNow = window.scrollY || window.pageYOffset || 0;
+      if (signShown || yNow > 40 || !canScrollDown() || topStripBlocked()) return;
       signShown = true;
       scrollSign.classList.add("is-down");
     }
@@ -1129,6 +1176,40 @@ img{height:auto}
     if("requestIdleCallback" in window) requestIdleCallback(load,{timeout:4000});
     else setTimeout(load,2500);
   });
+})();
+</script>
+
+<script>
+/* Compte à rebours de l'offre : cycles de 2 jours en boucle.
+   Échéance ancrée dans le temps (époques de 2 jours) : à zéro,
+   un nouveau cycle de 2 jours repart automatiquement, sans
+   intervention, et tous les visiteurs voient le même décompte. */
+(function(){
+  var CYCLE = 2 * 24 * 60 * 60 * 1000;
+  var labelEl=document.getElementById("cdLabel"),hEl=document.getElementById("cdHours"),secUnit=document.getElementById("cdSecUnit"),
+      mEl=document.getElementById("cdMinutes"),sEl=document.getElementById("cdSeconds");
+  if(!hEl||!mEl||!sEl) return;
+  function pad(n){return (n<10?"0":"")+n;}
+  function tick(){
+    var ANCHOR = Date.UTC(2026,11,26,17,20,0);
+    var remain = CYCLE - (((Date.now()-ANCHOR) % CYCLE) + CYCLE) % CYCLE;
+    var total = Math.floor(remain/1000);
+    var d=Math.floor(total/86400), hDay=Math.floor(total%86400/3600),
+        h=Math.floor(total/3600), m=Math.floor(total%3600/60), sec=total%60;
+    if(labelEl){
+      var petit = window.innerWidth <= 520;
+      labelEl.textContent = remain > 86400000
+        ? (petit ? "L'offre se termine dans 2 jours · reste " + d + " jour et " + hDay + " h"
+                 : "L'offre à 5 000 FCFA se termine dans 2 jours · reste " + d + " jour et " + hDay + " h")
+        : (petit ? "Il reste exactement 1 jour · reste " + hDay + " h"
+                 : "Il reste exactement 1 jour · reste " + hDay + " h avant la fin de l'offre");
+    }
+    hEl.textContent=pad(h);
+    mEl.textContent=pad(m); sEl.textContent=pad(sec);
+    if(secUnit){ secUnit.classList.remove("cd-tick"); void secUnit.offsetWidth; secUnit.classList.add("cd-tick"); }
+  }
+  tick();
+  setInterval(tick,1000);
 })();
 </script>
 <script src="ref-tracking.js" defer></script>
