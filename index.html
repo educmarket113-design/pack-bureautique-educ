@@ -315,7 +315,7 @@ body{padding-top:var(--countdown-h)}
       <div class="book-slit"></div>
     </div></div>
     <div class="book-stage book-front" aria-hidden="true"><div class="book">
-      <div class="book-cover cov-word"><div class="cover-in"><img width="380" height="388" loading="lazy" decoding="async" class="cover-logo" data-asset="logo-w" alt="Logo Word sur la couverture du guide"></div></div>
+      <div class="book-cover cov-word"><div class="cover-in"><img width="380" height="388" decoding="sync" fetchpriority="high" class="cover-logo" data-asset="logo-w" alt="Logo Word sur la couverture du guide"><script>(function(){var s=document.currentScript.previousElementSibling;var h=document.querySelector('img[data-key="logo-w"]');if(s&&h&&h.src)s.src=h.src;})();</script></div></div>
     </div></div>
     <div class="fiches">
       <article class="fiche f1"><h4><span class="pt">📄</span>Documents professionnels impeccables</h4><p>CV, lettres, rapports, contrats : des documents structurés et présentables en toutes circonstances.</p></article>
@@ -339,7 +339,7 @@ body{padding-top:var(--countdown-h)}
       <div class="book-slit"></div>
     </div></div>
     <div class="book-stage book-front" aria-hidden="true"><div class="book">
-      <div class="book-cover cov-excel"><div class="cover-in"><img width="380" height="316" loading="lazy" decoding="async" class="cover-logo" data-asset="logo-x" alt="Logo Excel sur la couverture du guide"></div></div>
+      <div class="book-cover cov-excel"><div class="cover-in"><img width="380" height="316" decoding="sync" fetchpriority="high" class="cover-logo" data-asset="logo-x" alt="Logo Excel sur la couverture du guide"><script>(function(){var s=document.currentScript.previousElementSibling;var h=document.querySelector('img[data-key="logo-x"]');if(s&&h&&h.src)s.src=h.src;})();</script></div></div>
     </div></div>
     <div class="fiches">
       <article class="fiche f1"><h4><span class="pt">🧮</span>Formules &amp; fonctions essentielles</h4><p>Sommes, moyennes, conditions, recherches : les calculs du quotidien automatisés.</p></article>
@@ -363,7 +363,7 @@ body{padding-top:var(--countdown-h)}
       <div class="book-slit"></div>
     </div></div>
     <div class="book-stage book-front" aria-hidden="true"><div class="book">
-      <div class="book-cover cov-ppt"><div class="cover-in"><img width="380" height="335" loading="lazy" decoding="async" class="cover-logo" data-asset="logo-p" alt="Logo PowerPoint sur la couverture du guide"></div></div>
+      <div class="book-cover cov-ppt"><div class="cover-in"><img width="380" height="335" decoding="sync" fetchpriority="high" class="cover-logo" data-asset="logo-p" alt="Logo PowerPoint sur la couverture du guide"><script>(function(){var s=document.currentScript.previousElementSibling;var h=document.querySelector('img[data-key="logo-p"]');if(s&&h&&h.src)s.src=h.src;})();</script></div></div>
     </div></div>
     <div class="fiches">
       <article class="fiche f1"><h4><span class="pt">🧭</span>Des présentations bien structurées</h4><p>Un plan clair, une idée par diapositive : ton message passe sans effort.</p></article>
@@ -1150,6 +1150,18 @@ body{padding-top:var(--countdown-h)}
       idleTimer = setTimeout(function(){ downAcc = 0; upAcc = 0; showSign(); }, 170);
     }, { passive: true });
   }
+})();
+</script>
+<script>
+/* Logos réutilisés (livres, ebooks, bonus, prix, WhatsApp) : source
+   copiée immédiatement depuis les images déjà intégrées à l'accueil,
+   sans attendre le téléchargement d'assets.js. Aucun octet réseau. */
+(function(){
+  document.querySelectorAll("img[data-asset]").forEach(function(img){
+    if(img.getAttribute("src")) return;
+    var hero=document.querySelector('img[data-key="'+img.getAttribute("data-asset")+'"]');
+    if(hero&&hero.src) img.src=hero.src;
+  });
 })();
 </script>
 <script>
